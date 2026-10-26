@@ -9,6 +9,26 @@ import { threeStore, tuning, useThreeState } from "./store";
 
 const DebugPanel = dynamic(() => import("./DebugPanel"), { ssr: false });
 
+const NOAA_KEY = "cl-noaa";
+
+// MSAA is what froze the page (12 s stalls, measured 2026-10-25 on an Intel iGPU: 0 stalls over 80 scroll steps without it,
+// identical code and DPR). Integrated / software GPUs are immediate-mode and pay full MSAA bandwidth for the whole
+// full-screen canvas, so they render without it. Everything else keeps 4x MSAA. A device that still cannot hold
+// frame rate (PerformanceMonitor fallback) remembers to skip MSAA from the next visit on.
+function wantAntialias(): boolean {
+  try {
+    if (localStorage.getItem(NOAA_KEY)) return false;
+  } catch {}
+  let renderer = "";
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
+    const ext = gl?.getExtension("WEBGL_debug_renderer_info");
+    if (gl && ext) renderer = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL));
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
+  } catch {}
+  return !/Intel|SwiftShader|llvmpipe|Basic Render/i.test(renderer);
+}
+
 export default function SceneCanvas() {
   const { debug, poster } = useThreeState();
   // 3D render resolution: never above the screen's real pixel ratio, and capped at 1.25. MSAA on a
@@ -20,6 +40,7 @@ export default function SceneCanvas() {
   const maxDpr = poster ? (window.devicePixelRatio || 1) * 2 : Math.min(window.devicePixelRatio || 1, 1.25);
   const [dpr, setDpr] = useState(maxDpr);
   const [gl, setGl] = useState<THREE.WebGLRenderer | null>(null);
+  const [antialias] = useState(() => !!poster || wantAntialias()); // poster capture always wants clean edges
 
   const onCreated = (state: RootState) => {
     const renderer = state.gl;
@@ -54,13 +75,18 @@ export default function SceneCanvas() {
         // PCF (PCFSoftShadowMap was removed in three r18x); only the hero lamp casts, baked on demand
         shadows="percentage"
         dpr={dpr}
-        gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
+        gl={{ antialias, powerPreference: "high-performance", alpha: true }}
         onCreated={onCreated}
       >
         {!poster && <PerformanceMonitor
           onChange={({ factor }) => setDpr(Math.round((1 + (maxDpr - 1) * factor) * 4) / 4)}
           flipflops={3}
-          onFallback={() => setDpr(1)}
+          onFallback={() => {
+            setDpr(1);
+            try {
+              localStorage.setItem(NOAA_KEY, "1");
+            } catch {}
+          }}
         />}
         <InvalidateOnScroll />
         <InfoReset />

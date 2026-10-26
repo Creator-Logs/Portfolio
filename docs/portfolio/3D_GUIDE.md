@@ -24,6 +24,9 @@ Per-model config: `scripts/models/<slug>.json` (source STEP, up-axis, `rotate_de
 **Fidelity rules (Ansh: "keep them detailed, no visual defects")** — nothing is ever decimated or simplified:
 1. *Tessellation* is exact CAD at a max surface error: **detail 0.02 mm / 20°**, **mat 0.1 mm / 30°** (LOD for the
    landing mat, where the model is a few hundred px). Small models (IMU) override mat → detail tolerances.
+*Decimation was tried and rejected (2026-10-25):* `process.py` has an optional, config-gated `decimate: {"<lod>": ratio}` step (planar dissolve +
+   edge collapse; `build.sh` passes `MODEL_LOD`). Used on the printer/wheel `mat` LODs (-62 % / -52 % triangles) it made the models visibly worse
+   and did not fix the landing lag, whose real cause was MSAA on integrated GPUs (rule 19b). No shipped model uses it; leave `decimate` unset.
 2. *Exact duplicates* (same part exported twice in place) are removed — they z-fight.
 3. *Z-fighting* between different parts (CAD interference, flush stickers/labels) is detected (`zfight.py`) and the
    smaller part wins: nudged 0.02 mm out along the shared plane, or grown 0.02 mm (inside the tessellation error).
@@ -181,14 +184,13 @@ shadows = 'soft';                            // or false if only ContactShadows 
 
 All `MeshPhysicalMaterial` unless noted. Values are starting points — tune per scene with the `?debug` leva panel.
 
-**Implemented shader layer (2026-10-22)** — one `onBeforeCompile` for every preset (programs differ by `defines`):
-- The GLBs have no UVs, so detail is procedural in **model-root space** (metres → real mm; follows the model as it
-  bobs): `sls_nylon` sintered grain, `carbon_fiber` 2×2 twill (2.5 mm tows; warp/weft differ in roughness, bump
-  under an unperturbed clearcoat), `alu_*` brushed streaks, `pla_*` 0.2 mm layer lines. Bump uses the surface
-  gradient from derivatives; it fades out once a feature is under a pixel (no shimmer). `?debug` → Materials.detail.
+**Implemented shader layer** — one `onBeforeCompile` for every preset (programs differ by `defines`):
 - Baked `_AO` (§1.0 step 5b) multiplies indirect diffuse/clearcoat/sheen + specular occlusion, and 35 % of direct.
-- `Model` creates **its own** material set (`createMaterial`, disposed on unmount) — the root transform is a uniform.
-  `getMaterial` (cached, shared) stays for `<Mat>` meshes.
+- **Removed 2026-10-25 (perf): the procedural surface-detail shader** (SLS grain, carbon twill, brushed streaks, FDM layer lines;
+  model-space 3D value noise + derivative bump per fragment on ~1M-triangle heroes). Presets are now plain
+  `MeshPhysicalMaterial` params + baked AO; the detail/grain/twill/brushed/layer-line notes in the table below are no longer
+  implemented. If a material needs texture back, use a baked normal map, not per-fragment noise. `?debug` has no detail slider.
+- `Model` creates its own material set (`createMaterial`, disposed on unmount). `getMaterial` (cached, shared) stays for `<Mat>` meshes.
 
 | Preset | color | metalness | roughness | extras |
 |---|---|---|---|---|
@@ -295,7 +297,7 @@ Written 2026-10-22 from the three.js manual (disposal, render on demand, optimis
 14. Model meshes have raycasting disabled (`Model raycastable={false}` default); interaction goes through an invisible
     **hit proxy** (box/hull from the bounding box). Detailed models stay detailed and hover stays O(1).
 
-**Quality scaling** (never by reducing model detail)
+**Quality scaling** (never by reducing model detail at runtime)
 15. `PerformanceMonitor` steps DPR within `[1, min(devicePixelRatio, 1.25)]` (see rule 19; was 1.75 — caused scroll freezes) and is the only thing that lowers quality;
     later it may also drop post-FX and shadow resolution. Model geometry is never simplified at runtime.
 16. Use **our** `StudioEnvironment` (bakes each preset once into a shared PMREM texture for the app's lifetime) and
@@ -308,12 +310,21 @@ Written 2026-10-22 from the three.js manual (disposal, render on demand, optimis
 headed Chrome on an Intel iGPU (ANGLE/D3D11) with wheel scrolling + Lenis; Chrome trace showed the GPU thread
 blocked in `DXGISwapChainImageBacking::Present` for up to 12 s. A fixed full-screen canvas re-renders on *every*
 scroll frame (drei View has to re-align), so its per-frame GPU cost competes with Chrome's page compositing:
+19b. **MSAA is the landing-page killer on integrated GPUs** (measured 2026-10-25, laptop with Intel graphics + RTX 5060, headed Chrome,
+    production build, 40 wheel steps down + 40 up on the landing page): same build, same DPR — Intel GPU with MSAA: one 12.2 s freeze + 0.8 s stall;
+    Intel without MSAA: worst frame 104 ms (1×) / 17 ms (1.5×); RTX with MSAA: worst frame 92 ms. Geometry, warm-up and the showcase were
+    ruled out by bisection (disabling them did not remove the stalls; disabling MSAA did). So `SceneCanvas` (`wantAntialias`) turns MSAA off when
+    the WebGL renderer string matches Intel / SwiftShader / llvmpipe / Basic Render, and when a device ever trips PerformanceMonitor's fallback
+    (`localStorage cl-noaa`). Everything else keeps 4× MSAA. Many Windows laptops open Chrome on the integrated GPU even with a dGPU installed;
+    test on it (`scripts`-style run: `playwright-core` + `executablePath` Chrome, `headless:false`, `--enable-gpu`; add `--force_high_performance_gpu`
+    for the dGPU baseline). Poster capture keeps MSAA. Never conclude "too many triangles" without this A/B first.
 19. **MSAA above ~1.25× DPR is the killer**: render DPR is `min(devicePixelRatio, 1.25)` with `antialias: true`.
     (1.5× + MSAA → 12 s freezes; 1.25× + MSAA → 0 stalls, p99 12.5 ms at 1×/1.5×/2× screen scales.) Never let
     PerformanceMonitor raise DPR above the device's real ratio.
 20. **No `backdrop-filter` and no `mix-blend-mode`** on anything layered over the canvas (they force re-compositing
     of the live canvas every frame). Glass = solid translucent ink; grain = static, normal-blended, viewport-sized.
 21. Keep `MeshPhysicalMaterial` extras (clearcoat/sheen/anisotropy) at 0 unless they visibly matter.
+    No per-fragment procedural noise on large models (removed 2026-10-25, see §4).
 22. How to test: `scripts`-style Playwright run in **headed** Chrome (`headless: false`) with `mouse.wheel`, at
     deviceScaleFactor 1, 1.5 and 2; count rAF gaps > 150 ms. Headless shows ~2 s artefact gaps even when headed is clean.
     GPU timings drift with machine heat (same commit measured p95 8.4 ms early in a session, 20.8 ms hours later):
@@ -350,6 +361,9 @@ scroll frame (drei View has to re-align), so its per-frame GPU cost competes wit
 29. **Shadows are baked, not per frame**: the hero desk lamp is the only shadow-casting light; its
     `shadow.autoUpdate = false` and `shadow.needsUpdate` is set when a model appears / the layout changes (a 1.4M-triangle
     depth pass every frame would undo rules 19–23). Models cast onto the mat only; self-occlusion is the baked AO.
+
+29b. **Idle hero animation is capped at 30 fps** (`SceneBlock maxFps={30}` → `FrameDriver`; others run uncapped), and project-route
+    `router.prefetch` waits for `requestIdleCallback` so it does not compete with model decode/upload.
 
 30. **Demand frames need explicit kicks** (found 2026-10-22, steering-wheel hero blank until scrolled): a scene that
     doesn't animate on its own must get a frame when it becomes *ready* (`SceneView` → `Ready`), when its View becomes
