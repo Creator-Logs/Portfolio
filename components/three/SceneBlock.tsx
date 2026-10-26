@@ -24,6 +24,8 @@ type Props = {
   posterFit?: "contain" | "cover" | "height";
   /** Needs continuous frames while on screen (idle animation, scroll-driven motion). */
   animate?: boolean;
+  /** Caps the animation frame rate for heavy scenes (default: every display frame). */
+  maxFps?: number;
   priority?: boolean;
   className?: string;
   /** Defer loading the 3D (and its models) until the block is within this margin of the viewport,
@@ -31,7 +33,7 @@ type Props = {
   loadMargin?: string;
 };
 
-export function SceneBlock({ children, poster, posterAlt, posterFit, animate = false, priority, className = "", loadMargin }: Props) {
+export function SceneBlock({ children, poster, posterAlt, posterFit, animate = false, maxFps, priority, className = "", loadMargin }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref);
   const reducedMotion = useReducedMotion();
@@ -54,7 +56,7 @@ export function SceneBlock({ children, poster, posterAlt, posterFit, animate = f
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
       <PosterFallback src={poster} alt={posterAlt} fit={posterFit} visible={!show3D || !ready || contextLost} priority={priority} />
       {show3D && (
-        <SceneView active={active} visible={onScreen} animate={animate} onReady={onReady} onError={onError}>
+        <SceneView active={active} visible={onScreen} animate={animate} maxFps={maxFps} onReady={onReady} onError={onError}>
           {children}
         </SceneView>
       )}

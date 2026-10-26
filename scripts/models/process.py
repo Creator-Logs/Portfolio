@@ -368,6 +368,32 @@ for o in final:
     log(f"   {o.name:40s} {len(o.data.polygons):>9,} polys")
 
 
+# -- 5a. optional decimation: cfg "decimate": {"<lod>": ratio}, lod from the MODEL_LOD env var (build.sh) ----
+# Only for hero LODs that are far over the triangle budget (3D_GUIDE §1.0 / §7b). Planar dissolve first (coplanar
+# CAD fans: no visible change), then edge collapse to the ratio. Runs per joined mesh, before AO densify.
+dec_ratio = cfg.get("decimate", {}).get(os.environ.get("MODEL_LOD", "detail"))
+if dec_ratio:
+    for o in final:
+        before = len(o.data.polygons)
+        if before < 2000:
+            continue
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        planar = o.modifiers.new("planar", "DECIMATE")
+        planar.decimate_type = "DISSOLVE"
+        planar.angle_limit = math.radians(1.0)
+        bpy.ops.object.modifier_apply(modifier=planar.name)
+        collapse = o.modifiers.new("collapse", "DECIMATE")
+        collapse.decimate_type = "COLLAPSE"
+        collapse.ratio = dec_ratio
+        collapse.use_collapse_triangulate = True
+        bpy.ops.object.modifier_apply(modifier=collapse.name)
+        log(f"   decimate {o.name:36s} {before:>9,} -> {len(o.data.polygons):>9,} polys")
+    log(f"after decimation: {sum(len(o.data.polygons) for o in final):,} polys")
+
+
+
 # -- 5b. ambient occlusion -> per-vertex "_AO" attribute ----------------------------------
 # Cycles AO bake (every part occludes every other) into a point colour attribute, copied to a
 # single-channel float attribute that the glTF exporter writes as the custom "_AO" vertex attribute;

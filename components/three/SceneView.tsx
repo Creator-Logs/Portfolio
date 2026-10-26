@@ -12,11 +12,12 @@ type Props = {
   /** Strictly on screen; drei skips rendering the View entirely when false. */
   visible: boolean;
   animate: boolean;
+  maxFps?: number;
   onReady: () => void;
   onError: () => void;
 };
 
-export default function SceneView({ children, active, visible, animate, onReady, onError }: Props) {
+export default function SceneView({ children, active, visible, animate, maxFps, onReady, onError }: Props) {
   return (
     <View className="absolute inset-0" visible={visible}>
       <SceneContext.Provider value={{ active }}>
@@ -28,7 +29,7 @@ export default function SceneView({ children, active, visible, animate, onReady,
           </Suspense>
         </SceneErrorBoundary>
       </SceneContext.Provider>
-      <FrameDriver active={animate && active} />
+      <FrameDriver active={animate && active} maxFps={maxFps} />
       <Kick visible={visible} />
     </View>
   );

@@ -4,6 +4,8 @@
   "up": "z",
   "transparent": "POLYCARB",
   "rotate_deg": [180, 0, 90],
+  "lods": { "mat": { "linear_mm": 0.3, "angular_deg": 40 } },
+  "decimate": { "mat": 0.5 },
   "materials": [
     ["^BASE_PLATE", "carbon_fiber"],
     ["LIFELINE_QD", "alu_anodized_gold"],

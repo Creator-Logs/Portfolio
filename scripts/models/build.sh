@@ -32,7 +32,7 @@ echo "== 1/3 tessellate [$lod] (max surface error $lin mm, $ang deg)"
   "$step" "$work/raw/$name.glb" "$lin" "$ang" 2>&1 | grep -v "^RWGltf_CafWriter skipped" || true
 
 echo "== 2/3 Blender: orient, cull never-visible parts, materials, join per material, bake AO"
-"$blender" -b --factory-startup -P scripts/models/process.py -- "$cfg" "$work/raw/$name.glb" "$work/processed/$name.glb" \
+MODEL_LOD="$lod" "$blender" -b --factory-startup -P scripts/models/process.py -- "$cfg" "$work/raw/$name.glb" "$work/processed/$name.glb" \
   2>&1 | grep -E "^\[process\]|Error|Traceback"
 
 echo "== 3/3 lossless-ish compression (no simplify): dedup, weld, prune, 16-bit positions + normals, meshopt"

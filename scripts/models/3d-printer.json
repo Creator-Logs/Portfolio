@@ -6,6 +6,8 @@
   "ao_resolution_mm": 20,
   "_exclude_doc": "A stray instance of the 2-64 binding-head screw sits 62 mm below the bottom tray (the other instances are in place); it made the printer float above the mat/floor.",
   "exclude": ["Binding Head Machine Screw.*:5$"],
+  "lods": { "mat": { "linear_mm": 0.4, "angular_deg": 45 } },
+  "decimate": { "mat": 0.4 },
   "materials": [
     ["EXTRUSION|2020|V-?SLOT|T-?SLOT", "alu_extrusion_black"],
     ["LEAD.?SCREW|7549K|ROD|SHAFT|LM\\d+UU|LINEAR", "steel_polished"],

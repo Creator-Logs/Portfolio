@@ -24,7 +24,14 @@ export function HeroScene({ className }: { className?: string }) {
   const hoveredDef = trinkets.find((t) => t.id === hovered);
 
   useEffect(() => {
-    trinkets.forEach((t) => router.prefetch(`/projects/${t.slug}`));
+    // Wait until the browser is idle so route prefetch doesn't compete with model decode/upload.
+    const run = () => trinkets.forEach((t) => router.prefetch(`/projects/${t.slug}`));
+    if ("requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(run, { timeout: 8000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 4000);
+    return () => clearTimeout(id);
   }, [router]);
 
   useEffect(() => {
@@ -50,6 +57,7 @@ export function HeroScene({ className }: { className?: string }) {
     <div className={className}>
       <SceneBlock
         animate
+        maxFps={30}
         priority
         poster={mobile ? "/project_media/landing/hero-mobile.webp" : "/project_media/landing/hero.webp"}
         // desktop windows vary widely in aspect: scale by height like the camera; phones are all close to the
