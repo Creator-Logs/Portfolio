@@ -5,12 +5,14 @@ import * as THREE from "three";
 // those at 0 unless they visibly matter (carbon clearcoat does). They were starving iGPUs during scroll.
 // getMaterial() instances are cached per (preset, colour, ao) so every mesh using the same look shares
 // one material (3D_GUIDE §7b rule 11). Never mutate a returned material per-mesh.
-// Models use createMaterial(): one set per <Model> (it owns + disposes them). Same programs either way.
+// Models use createMaterial() instead: one set per <Model> (it owns + disposes them), because the
+// model-space detail needs that model's root transform as a uniform. Same programs either way.
 //
-// Shader layer: the pipeline's baked per-vertex AO ("_AO", scripts/models/process.py), applied to indirect light only.
-// (The procedural model-space surface detail - SLS grain, carbon twill, brushed streaks, FDM layers - was
-// removed: per-fragment 3D noise + derivatives was too costly on the ~1M-triangle hero.)
-//
+// Shader layer (onBeforeCompile, 3D_GUIDE §4 "detail"): the CAD GLBs have no UVs, so the one surface detail that
+// matters is procedural in *model space* (metres, so feature sizes are real millimetres): the carbon_fiber 2x2 twill.
+// (SLS grain, brushed streaks and FDM layer lines were value-noise per fragment and are gone: too costly, not needed.)
+// Plus the pipeline's baked per-vertex AO ("_AO", scripts/models/process.py), applied to indirect light only.
+// The detail fades out once a feature is smaller than a pixel, so it never shimmers.
 
 export type Preset =
   | "pla_matte"
@@ -35,8 +37,9 @@ export type Preset =
   | "screen_glass";
 
 type Params = THREE.MeshPhysicalMaterialParameters;
+type Detail = "CARBON";
 
-const presets: Record<Preset, Params> = {
+const presets: Record<Preset, Params & { detail?: Detail }> = {
   pla_matte: { metalness: 0, roughness: 0.6 },
   pla_silk: { metalness: 0, roughness: 0.35, sheen: 0.3, clearcoat: 0.3 },
   sls_nylon: { color: "#2a2a2a", metalness: 0, roughness: 0.7 }, // soft sintered sheen (lower shows the grips' source facets)
@@ -50,7 +53,7 @@ const presets: Record<Preset, Params> = {
   steel_black_oxide: { color: "#2b2b2d", metalness: 1, roughness: 0.38 },
   steel_zinc: { color: "#c4c6c2", metalness: 1, roughness: 0.3 },
   brass: { color: "#c9a14a", metalness: 1, roughness: 0.25 },
-  carbon_fiber: { color: "#333333", metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05 },
+  carbon_fiber: { color: "#333333", metalness: 0, roughness: 0.35, clearcoat: 1, clearcoatRoughness: 0.05, detail: "CARBON" },
   rubber_silicone: { metalness: 0, roughness: 0.7 },
   pcb_soldermask: { color: "#0d3b1e", metalness: 0, roughness: 0.35, clearcoat: 0.6 },
   pcb_gold: { color: "#d4a64a", metalness: 1, roughness: 0.25 },
@@ -62,11 +65,14 @@ const presets: Record<Preset, Params> = {
 
 /** Shared by every preset material; live-tunable from the ?debug panel. */
 export const shaderTuning = {
+  uDetail: { value: 1 }, // surface-detail strength
   uAO: { value: 1 }, // baked AO strength (indirect light)
   uAODirect: { value: 0.35 }, // share of AO also applied to direct light (cavities)
 };
 
 const VERTEX_PARS = /* glsl */ `
+uniform mat4 uWorldToModel;
+varying vec3 vObjPos;
 #ifdef USE_VERTEX_AO
   attribute float _ao;
   varying float vAO;
@@ -78,6 +84,8 @@ const VERTEX_PARS = /* glsl */ `
 `;
 
 const VERTEX_MAIN = /* glsl */ `
+  // model-root space (GLB metres; undoes meshopt quantisation and follows the model as it moves)
+  vObjPos = ( uWorldToModel * modelMatrix * vec4( position, 1.0 ) ).xyz;
   #ifdef USE_VERTEX_AO
     vAO = _ao;
     #ifdef USE_VERTEX_AO_X
@@ -87,10 +95,94 @@ const VERTEX_MAIN = /* glsl */ `
 `;
 
 const FRAGMENT_PARS = /* glsl */ `
+uniform float uDetail;
 uniform float uAO;
 uniform float uAODirect;
+varying vec3 vObjPos;
 #ifdef USE_VERTEX_AO
   varying float vAO;
+#endif
+
+float dHash( vec3 p ) {
+  p = fract( p * 0.3183099 + 0.1 );
+  p *= 17.0;
+  return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) );
+}
+// Model-space projection axis for flat patterns: the dominant axis of the model-space face normal
+// (from derivatives, so no extra varying).
+vec3 dFaceAxis( vec3 p ) {
+  vec3 n = abs( normalize( cross( dFdx( p ), dFdy( p ) ) ) );
+  return n.x > n.y && n.x > n.z ? vec3( 1, 0, 0 ) : n.y > n.z ? vec3( 0, 1, 0 ) : vec3( 0, 0, 1 );
+}
+vec2 dPlane( vec3 p, vec3 axis ) {
+  return axis.x > 0.5 ? p.zy : axis.y > 0.5 ? p.xz : p.xy;
+}
+
+// Height field in model metres (h), roughness offset (r) and albedo multiplier (c) per detail type.
+// L = smallest feature size (m), used to fade the detail out below pixel size.
+// DETAIL_L is a const, invisible to the preprocessor: USE_DETAIL is what gates the detail blocks below.
+#if defined( DETAIL_CARBON )
+  #define USE_DETAIL
+  const float TOW = 0.0025; // 2.5 mm tows (3K twill) when seen up close
+  // Far away the tows grow with the pixel footprint (>= ~3 px wide), so the weave stays readable on the small hero
+  // wheel instead of fading into flat brown. gTow is set once per fragment in the surface block, shared by the bump.
+  float gTow = TOW;
+  const float DETAIL_L = 1.0; // never fades out (the pattern coarsens instead)
+  // 2x2 twill: each cell is one crossing; warp over two / under two, stepping one per row.
+  vec4 dTwill( vec3 p, vec3 axis ) {
+    vec2 uv = dPlane( p, axis ) / gTow;
+    vec2 cell = floor( uv );
+    vec2 f = fract( uv );
+    float warp = step( mod( cell.x + cell.y, 4.0 ), 1.5 );
+    float across = mix( f.x, f.y, warp );
+    float along = mix( f.y, f.x, warp );
+    return vec4( warp, across, along, dHash( vec3( cell, 1.0 ) ) );
+  }
+  float dHeight( vec3 p, vec3 axis ) {
+    vec4 t = dTwill( p, axis );
+    return sin( 3.14159 * t.y ) * 0.7 * 0.00006 * ( gTow / TOW ); // each tow bulges across its width
+  }
+  vec2 dSurface( vec3 p, vec3 axis ) {
+    vec4 t = dTwill( p, axis );
+    // warp and weft tows sit at 90 deg, so they catch the light differently
+    // albedo: warp vs weft tows differ strongly (resin-rich vs fibre-rich look), each tow rounded across its width
+    float shade = mix( 0.3, 1.7, t.x ) * ( 0.75 + 0.35 * sin( 3.14159 * t.y ) ) * ( 0.9 + 0.2 * t.w );
+    return vec2( mix( 0.15, -0.13, t.x ) + ( t.w - 0.5 ) * 0.05, shade );
+  }
+#endif
+`;
+
+// Runs after roughness is known: roughness / albedo variation.
+const FRAGMENT_SURFACE = /* glsl */ `
+#ifdef USE_DETAIL
+  vec3 dAxis = dFaceAxis( vObjPos );
+  gTow = max( TOW, length( fwidth( vObjPos ) ) * 3.0 );
+  // 1 when features are several pixels wide, 0 once they shrink below a pixel
+  float dFade = uDetail * ( 1.0 - smoothstep( DETAIL_L * 0.25, DETAIL_L * 0.9, length( fwidth( vObjPos ) ) ) );
+  vec2 dSurf = dSurface( vObjPos, dAxis );
+  roughnessFactor = clamp( roughnessFactor + dSurf.x * uDetail, 0.04, 1.0 );
+  diffuseColor.rgb *= mix( 1.0, dSurf.y, dFade ); // fades with pixel size: strong patterns average out, never alias
+#endif
+`;
+
+// Runs after the normal is set up: bump from the height field (Mikkelsen surface gradient; heights are
+// converted from model metres to view units with the local model->view scale).
+const FRAGMENT_NORMAL = /* glsl */ `
+#ifdef USE_DETAIL
+  if ( dFade > 0.001 ) {
+    vec3 dPx = dFdx( - vViewPosition );
+    vec3 dPy = dFdy( - vViewPosition );
+    vec3 oPx = dFdx( vObjPos );
+    vec3 oPy = dFdy( vObjPos );
+    float h0 = dHeight( vObjPos, dAxis );
+    float toView = length( dPx ) / max( length( oPx ), 1e-9 );
+    vec2 dH = vec2( dHeight( vObjPos + oPx, dAxis ) - h0, dHeight( vObjPos + oPy, dAxis ) - h0 ) * toView * dFade;
+    vec3 R1 = cross( dPy, normal );
+    vec3 R2 = cross( normal, dPx );
+    float det = dot( dPx, R1 ) * faceDirection;
+    vec3 grad = sign( det ) * ( dH.x * R1 + dH.y * R2 );
+    normal = normalize( abs( det ) * normal - grad );
+  }
 #endif
 `;
 
@@ -113,37 +205,43 @@ const FRAGMENT_AO = /* glsl */ `
 #endif
 `;
 
-function decorate(mat: THREE.MeshPhysicalMaterial, ao: boolean, aoX?: THREE.IUniform<number>) {
+function decorate(mat: THREE.MeshPhysicalMaterial, detail: Detail | undefined, ao: boolean, aoX?: THREE.IUniform<number>) {
+  const worldToModel = { value: new THREE.Matrix4() };
   mat.defines = {
     ...mat.defines,
+    ...(detail && { [`DETAIL_${detail}`]: "" }),
     ...(ao && { USE_VERTEX_AO: "" }),
     ...(ao && aoX && { USE_VERTEX_AO_X: "" }),
   };
   mat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, shaderTuning, aoX && { uAOX: aoX });
+    Object.assign(shader.uniforms, shaderTuning, { uWorldToModel: worldToModel }, aoX && { uAOX: aoX });
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>
-${VERTEX_PARS}`)
-      .replace("#include <begin_vertex>", `#include <begin_vertex>
-${VERTEX_MAIN}`);
+      .replace("#include <common>", `#include <common>\n${VERTEX_PARS}`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${VERTEX_MAIN}`);
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>
-${FRAGMENT_PARS}`)
-      .replace("#include <aomap_fragment>", `#include <aomap_fragment>
-${FRAGMENT_AO}`);
+      .replace("#include <common>", `#include <common>\n${FRAGMENT_PARS}`)
+      .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>\n${FRAGMENT_SURFACE}`)
+      .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${FRAGMENT_NORMAL}`)
+      .replace("#include <aomap_fragment>", `#include <aomap_fragment>\n${FRAGMENT_AO}`);
   };
   // One onBeforeCompile for every preset: the program differs only by `defines`, which three already
   // includes in the program cache key.
   mat.customProgramCacheKey = () => "creator-logs-preset";
+  // Model.tsx tags meshes with their model root; without one (e.g. <Mat>), model space = world space.
+  mat.onBeforeRender = (_r, _s, _c, _g, object) => {
+    const root = object.userData.modelRoot as THREE.Object3D | undefined;
+    if (root) worldToModel.value.copy(root.matrixWorld).invert();
+    else worldToModel.value.identity();
+  };
 }
 
 /** Uncached instance (caller owns + disposes it); see the note at the top.
  *  `aoX`: the geometry also carries "_ao_x" (exploded-view AO); the uniform mixes _ao -> _ao_x (0..1). */
 export function createMaterial(preset: Preset, color?: THREE.ColorRepresentation, ao = false, aoX?: THREE.IUniform<number>) {
-  const params = presets[preset];
+  const { detail, ...params } = presets[preset];
   const mat = new THREE.MeshPhysicalMaterial({ ...params, ...(color !== undefined && { color }) });
   mat.name = preset;
-  decorate(mat, ao, aoX);
+  decorate(mat, detail, ao, aoX);
   return mat;
 }
 

@@ -54,6 +54,7 @@ export function Model({ src, materials, raycastable = false, castShadow = false,
         const [preset, hex] = current.name.split("#");
         if (isPreset(preset)) mesh.material = material(preset, hex ? `#${hex}` : undefined, ao, aoX);
       }
+      mesh.userData.modelRoot = root;
       mesh.castShadow = castShadow;
       if (!raycastable) mesh.raycast = () => {};
     });

@@ -186,10 +186,11 @@ All `MeshPhysicalMaterial` unless noted. Values are starting points — tune per
 
 **Implemented shader layer** — one `onBeforeCompile` for every preset (programs differ by `defines`):
 - Baked `_AO` (§1.0 step 5b) multiplies indirect diffuse/clearcoat/sheen + specular occlusion, and 35 % of direct.
-- **Removed 2026-10-25 (perf): the procedural surface-detail shader** (SLS grain, carbon twill, brushed streaks, FDM layer lines;
-  model-space 3D value noise + derivative bump per fragment on ~1M-triangle heroes). Presets are now plain
-  `MeshPhysicalMaterial` params + baked AO; the detail/grain/twill/brushed/layer-line notes in the table below are no longer
-  implemented. If a material needs texture back, use a baked normal map, not per-fragment noise. `?debug` has no detail slider.
+- **Surface detail (revised 2026-10-25):** the value-noise detail (SLS grain, brushed streaks, FDM layer lines; per-fragment 3D noise +
+  derivatives on ~1M-triangle heroes) was removed. **Only the `carbon_fiber` 2×2 twill remains** (no noise; only the baseplate pays for it). The
+  tows are 2.5 mm up close and grow with the pixel footprint (`gTow = max(TOW, 3 px)`), so the weave stays visible on the small hero wheel instead
+  of fading to flat brown (it used to fade out below ~1 px). `?debug` → Materials.detail scales it. The grain/brushed/layer-line notes in the table
+  below are not implemented; if one is wanted back use a baked normal map, not per-fragment noise.
 - `Model` creates its own material set (`createMaterial`, disposed on unmount). `getMaterial` (cached, shared) stays for `<Mat>` meshes.
 
 | Preset | color | metalness | roughness | extras |
