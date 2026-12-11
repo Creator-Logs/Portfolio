@@ -1,6 +1,6 @@
 # Project: IMU Jump Wearable + Tracking Camera Rig
 
-> Route: `/projects/imu-wearable` · Order: **03** · 2026
+> Route: `/projects/athletic-load-management` (kept the existing slug so the landing links resolve; 2026-12-10) · Order: **03** · 2026
 > Plan agreed with Ansh on 2026-12-10 (replaces the earlier 3D-first spec).
 > **Build one section per Claude session.** Each session: read this file, run that section's STEP 0
 > (ask Ansh its questions, wait for answers), build, then write the answers back here and tick the section off.
@@ -89,14 +89,25 @@ Use these exactly; anything else needs Ansh's confirmation.
   - [ ] Tools list for the chips? Answer:
   - [ ] Public GitHub link or keep private? Answer:
 
-### 1 · System at a glance ☐
+### 1 · System at a glance ☑ (built 2026-12-10)
 - SVG block diagram. Two data sources: **Camera (video)** and **IMU wearable (BLE)**, both pointing at the **Laptop**.
 - Inside the laptop: **Sync** (video aligned to IMU data) → **IMU metrics**: jump height, jump count, jump type, landing
   impact, etc.
 - One short line under each block.
 - STEP 0 questions:
-  - [ ] Final list of metrics to name (height, count, type, landing impact, flight time, others)? Answer:
-  - [ ] Show the camera's pan-tilt control loop (laptop → rig) as a return arrow, or keep it to the two inputs? Answer:
+  - [x] Final list of metrics to name (height, count, type, landing impact, flight time, others)? Answer: show all five
+        (jump count, jump height, flight time, jump type, landing impact) as part of the system, no "in progress" marking,
+        even though the repo only computes count / flight time / height today (HAR classifier for type is "stage 2, not
+        built"). Ansh's call, 2026-12-10.
+  - [x] Show the camera's pan-tilt control loop (laptop → rig) as a return arrow, or keep it to the two inputs? Answer:
+        show it. Dashed arrow from Subject tracking (YOLOX + BoT-SORT + RTMPose) back to the rig, "tracking setpoints ·
+        USB serial".
+  - [x] Camera link? Answer: the Osmo is connected to the laptop over USB as a webcam (for now).
+  - [x] Section index + number keys: built in this session (`components/project/SectionIndex.tsx`; 0 = top).
+  - [x] Placeholder title until §0: "IMU Wearable + Tracking Camera Rig" is OK.
+- Built: `components/imu/SystemDiagram.tsx` (desktop SVG whose arrows draw in once; mobile stacked HTML cards),
+  copy in `content/imu-wearable.ts`. Sync block lists: wearable clock → laptop clock, 20 ms IMU offset (tap test),
+  video shift measured from jumps.
 
 ### 2 · The board ☐
 - Schematic, PCB layout, assembled board (images from the deck or KiCad exports).
