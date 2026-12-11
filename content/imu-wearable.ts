@@ -128,7 +128,6 @@ const rigImg = (name: string, w: number, h: number) => ({ src: `/project_media/a
 
 export const power = {
   intro: "I built the rig's pack from four 18650 cells in series, with a BMS for balancing and protection. It sits in a 3D-printed box that slides onto the tripod.",
-  spec: "4S1P · 18650 · 14.8 V · 44.4 Wh · 10 h battery life",
   // Renders from the deck's "Custom battery" slide (transparent PNGs), then the shop photo.
   views: [
     { src: "/project_media/athletic-load-management/rig-pack-exploded.webp", w: 431, h: 700, caption: "Exploded", alt: "Exploded render of the pack: printed lid, BMS board, four 18650 cells and the printed box with its tripod slide" },

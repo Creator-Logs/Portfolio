@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChapterHeader } from "@/components/ui/ChapterHeader";
-import { SpecLine } from "@/components/ui/SpecLine";
 import { power as p } from "@/content/imu-wearable";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -155,7 +154,6 @@ export function PowerSection() {
         <ChapterHeader number="03" eyebrow="Power" lines={["Custom battery pack.", "10 hours per charge."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
           <p className="type-body1 max-w-[40ch] text-cream-dim">{p.intro}</p>
-          <SpecLine className="mt-5">{p.spec}</SpecLine>
         </div>
       </div>
 
