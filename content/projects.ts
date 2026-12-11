@@ -5,10 +5,7 @@
 export type ProjectSlug =
   | "steering-wheel"
   | "3d-printer"
-  | "imu-wearable"
-  | "camera-gimbal"
-  | "tapcarry"
-  | "garage-inventory";
+  | "athletic-load-management";
 
 export type Tool = { name: string; logo?: string };
 
@@ -50,47 +47,15 @@ const list: Project[] = [
     poster: "/project_media/3d-printer/render.webp",
   },
   {
-    slug: "imu-wearable",
+    slug: "athletic-load-management",
     order: 3,
-    title: "IMU Wearable",
-    subtitle: "A 6-axis IMU device that measures jump height",
+    title: "Athletic Load Management System",
+    subtitle: "Jump load monitoring with a 6-axis IMU wearable",
     category: "electronics",
     period: "Jan – May 2026",
     tools: [{ name: "KiCad" }, { name: "C++" }, { name: "Python" }, { name: "PyTorch" }],
     specLine: "Custom PCB · 500 Hz · 1D CNN · 2.5 cm mean error",
     poster: "/project_media/imu-wearable/render.webp",
-  },
-  {
-    slug: "camera-gimbal",
-    order: 4,
-    title: "Camera Gimbal",
-    subtitle: "A seatpost-mounted 3-axis motorized gimbal",
-    category: "mechanical",
-    period: "2026 – Present",
-    tools: [{ name: "Parametric CAD" }, { name: "FDM" }],
-    specLine: "3-axis · 500 g payload · Seatpost mount · Parametric",
-    status: "in-progress",
-  },
-  {
-    slug: "tapcarry",
-    order: 5,
-    title: "TapCarry",
-    subtitle: "Apple & Google Wallet loyalty platform",
-    category: "software",
-    period: "May – Aug 2026",
-    tools: [{ name: "Next.js" }, { name: "PostgreSQL" }],
-    specLine: "Next.js · PostgreSQL · 14 tables · Sole engineer",
-    poster: "/project_media/tapcarry/hero.webp",
-  },
-  {
-    slug: "garage-inventory",
-    order: 6,
-    title: "Garage Inventory",
-    subtitle: "A 3D-mapped inventory and checkout system for a makerspace",
-    category: "software",
-    period: "Jan 2026 – Present",
-    tools: [{ name: "Next.js" }, { name: "Three.js" }, { name: "Microsoft Graph" }],
-    specLine: "Next.js · Three.js · Microsoft Graph · QR",
   },
 ];
 

@@ -196,7 +196,7 @@ function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; c
       onClick={onClick}
       aria-pressed={on}
       className={`rounded-full border px-4 py-2 font-mono text-[12px] uppercase tracking-[0.04em] transition-colors duration-200 ${
-        on ? "border-orange bg-orange text-cream" : "border-brown bg-ink text-cream hover:border-grey-brown"
+        on ? "border-orange bg-orange text-ink" : "border-brown bg-ink text-cream hover:border-grey-brown"
       }`}
     >
       {children}
@@ -215,11 +215,11 @@ function Tag({
   tone?: "orange" | "red" | "blue";
   children: React.ReactNode;
 }) {
-  const bg = { orange: "bg-orange", red: "bg-[#d61f1f]", blue: "bg-[#2747d8]" }[tone];
+  const bg = { orange: "bg-orange text-ink", red: "bg-[#d61f1f] text-cream", blue: "bg-[#2747d8] text-cream" }[tone];
   return (
     <div ref={refEl} className="group absolute left-0 top-0 opacity-0 will-change-transform">
       <div className="flex -translate-y-1/2 items-center gap-2 pl-3 group-data-[flip=1]:flex-row-reverse group-data-[flip=1]:pl-0 group-data-[flip=1]:pr-3">
-        <span className={`type-label rounded-sm px-1.5 py-0.5 text-cream ${bg}`}>{letter}</span>
+        <span className={`type-label rounded-sm px-1.5 py-0.5 ${bg}`}>{letter}</span>
         <span className="type-label whitespace-nowrap text-cream">{children}</span>
       </div>
     </div>

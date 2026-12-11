@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 type Variant = "orange" | "cream" | "ink";
 
 const variants: Record<Variant, string> = {
-  orange: "bg-orange text-cream hover:shadow-[0_0_24px_var(--color-orange-glow)]",
+  orange: "bg-orange text-ink hover:shadow-[0_0_24px_var(--color-orange-glow)]",
   cream: "bg-cream text-ink hover:shadow-[0_0_24px_rgba(255,237,215,.25)]",
   ink: "bg-ink text-cream border border-brown hover:border-grey-brown",
 };

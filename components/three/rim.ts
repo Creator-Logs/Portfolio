@@ -5,7 +5,7 @@ import * as THREE from "three";
 // until made visible.
 export const rimMaterial = new THREE.ShaderMaterial({
   uniforms: {
-    uColor: { value: new THREE.Color("#DC5000") },
+    uColor: { value: new THREE.Color("#F2EFEA") },
     uPower: { value: 2.6 },
     uIntensity: { value: 1.6 },
   },

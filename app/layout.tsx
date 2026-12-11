@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { DM_Mono, Inter } from "next/font/google";
 import { Nav } from "@/components/ui/Nav";
-import { Grain } from "@/components/ui/Grain";
 import { Footer } from "@/components/ui/Footer";
 import { SmoothScroll } from "@/components/ui/SmoothScroll";
 import { SceneRoot } from "@/components/three/SceneRoot";
@@ -28,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#100904",
+  themeColor: "#151311",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -44,7 +43,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           {children}
         </div>
         <Footer />
-        <Grain />
       </body>
     </html>
   );

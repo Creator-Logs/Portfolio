@@ -8,7 +8,6 @@ import { ProgressCounter } from "@/components/ui/ProgressCounter";
 import { SpecLine } from "@/components/ui/SpecLine";
 import { ToolChips } from "@/components/ui/ToolChips";
 import { projects, type Project } from "@/content/projects";
-import { trinkets } from "@/content/trinkets";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 
 // Selected works (landing.md §4): Badge Factory chapter rows, one per project, dotted rules between.
@@ -43,7 +42,7 @@ export function SelectedWorks() {
   );
 
   return (
-    <section id="work" ref={section} className="px-page py-24 md:py-32" aria-labelledby="work-heading">
+    <section id="work" ref={section} data-nav-theme="light" className="tone-light px-page py-24 md:py-32" aria-labelledby="work-heading">
       <ChapterHeader eyebrow="Selected works" lines={["Selected", "works."]} accentLast />
       <span id="work-heading" className="sr-only">
         Selected works
@@ -96,7 +95,6 @@ export function SelectedWorks() {
 }
 
 function RowMedia({ project }: { project: Project }) {
-  const def = trinkets.find((t) => t.slug === project.slug);
   // Product renders sit on a light studio sweep: the box carries the same cream so object-cover crops blend.
   const box = "order-1 relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-brown md:order-none";
   if (!project.poster) {
@@ -106,16 +104,15 @@ function RowMedia({ project }: { project: Project }) {
       </div>
     );
   }
-  const isScreenshot = !def || def.kind === "monitor";
   return (
-    <div className={`${box} ${isScreenshot ? "bg-ink-2" : "bg-studio-warm"}`}>
+    <div className={`${box} bg-studio-warm`}>
       <Image
         src={project.poster}
         alt={project.title}
         fill
         quality={90}
         sizes="(max-width: 767px) 100vw, 20rem"
-        className={`object-cover ${isScreenshot ? "object-left-top" : ""} transition-transform duration-500 ease-out-expo md:group-hover:scale-[1.03]`}
+        className={`object-cover transition-transform duration-500 ease-out-expo md:group-hover:scale-[1.03]`}
       />
     </div>
   );

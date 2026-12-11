@@ -63,12 +63,12 @@ export function WaterjetPath({ children }: { children?: React.ReactNode }) {
                 pathLength={1}
                 strokeDasharray="1 1" // with pathLength 1: offset 1 = hidden, 0 = drawn (no non-scaling-stroke: it breaks this)
                 fill="none"
-                className={p.kind === "hole" ? "stroke-orange" : "stroke-cream"}
+                className={p.kind === "hole" ? "stroke-cream" : "stroke-grey-brown"} // holes bright, outline muted (no accent colour)
                 strokeWidth={0.35} // mm (viewBox units) ≈ 1.5 px at full width
                 style={{ strokeDashoffset: 1 }} // hidden until the first progress update (no drawn-then-hidden flash)
               />
             ))}
-            <circle ref={jet} r={2.2} className="fill-orange" style={{ opacity: 0, filter: "drop-shadow(0 0 3px #DC5000)" }} />
+            <circle ref={jet} r={2.2} className="fill-orange" style={{ opacity: 0, filter: "drop-shadow(0 0 3px #F2EFEA)" }} />
           </svg>
         </figure>
         <p className="type-label flex justify-between text-grey-brown">

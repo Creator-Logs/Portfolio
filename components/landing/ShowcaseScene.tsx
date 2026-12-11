@@ -2,7 +2,7 @@
 
 import { PerspectiveCamera } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { Model } from "@/components/three/Model";
 import { StudioEnvironment } from "@/components/three/StudioEnvironment";
@@ -89,8 +89,9 @@ export default function ShowcaseScene({ progress, mobile }: { progress: Progress
 
 // Warm radial glow behind the wheel (DESIGN.md §2 "background warmth"). It lives in the 3D scene because
 // anything in the page DOM sits *above* the shared canvas and would haze the model.
-const glowMaterial = new THREE.ShaderMaterial({
-  uniforms: { uInner: { value: new THREE.Color("#5a4636") }, uOuter: { value: new THREE.Color("#100904") } },
+const makeGlowMaterial = (inner: string, outer: string) =>
+  new THREE.ShaderMaterial({
+  uniforms: { uInner: { value: new THREE.Color(inner) }, uOuter: { value: new THREE.Color(outer) } },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
     void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -110,7 +111,10 @@ const glowMaterial = new THREE.ShaderMaterial({
   toneMapped: false,
 });
 
-export function GlowBackdrop() {
+// Soft warm-grey centre fading into the page ground (--ink). Pass colours to override.
+export function GlowBackdrop({ inner = "#3d3833", outer = "#151311" }: { inner?: string; outer?: string }) {
+  const glowMaterial = useMemo(() => makeGlowMaterial(inner, outer), [inner, outer]);
+  useEffect(() => () => glowMaterial.dispose(), [glowMaterial]);
   return (
     <mesh position={[0, 0, -0.45]} renderOrder={-1} raycast={() => null}>
       <planeGeometry args={[1.6, 1.6]} />

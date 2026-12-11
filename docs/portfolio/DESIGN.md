@@ -1,7 +1,11 @@
-# Design System — "Dark Workshop"
+# Design System — "Warm Graphite"
 
-Direction: **Oryzo's warm, cinematic darkness** (one beautifully lit object per scene, huge uppercase type,
-cream on near-black, orange accent) **+ Badge Factory's maker-bench structure** (cutting mat, numbered build
+> **Palette changed 2026-12-10 (Ansh):** the site is now warm graphite: a slightly warm near-black ground,
+> slightly warm off-white type, **no accent colour**, never pure black or white. See §2. Older text in these docs
+> (and 3D_GUIDE) that says "orange" means the accent slot, which now renders off-white.
+
+Direction: **Oryzo's cinematic darkness** (one beautifully lit object per scene, huge uppercase type,
+off-white on near-black, no accent colour) **+ Badge Factory's maker-bench structure** (cutting mat, numbered build
 chapters, mono spec lines, parts you can pick up, assembly on scroll).
 
 The story the design tells: *an engineer's bench at night.* Things start as CAD wireframes and resolve into real,
@@ -36,33 +40,70 @@ rendered objects — Ansh designs it, machines it, and codes it.
 
 ## 2. Colour
 
-Tokens live in the Tailwind v4 `@theme` block in `app/globals.css` (so `bg-ink`, `text-cream`… work and the values are CSS vars) and are mirrored in `components/three/materials.ts`. There is no `tailwind.config` file.
+Tokens live in the Tailwind v4 `@theme` block in `app/globals.css` (so `bg-ink`, `text-cream`… work and the values
+are CSS vars). There is no `tailwind.config` file. WebGL colours are not CSS: 3D code that needs a page colour
+hard-codes the hex (`GlowBackdrop` defaults, `three/rim.ts`, `steering/FeaScene.tsx`), so change those with the tokens.
+
+**Site palette: Warm Graphite** (Ansh, 2026-12-10). Token names are kept from the old Dark Workshop palette so
+components didn't change; the values are new.
 
 | Token | Hex | Use |
 |---|---|---|
-| `--ink` | `#100904` | Page background (warm near-black, never pure black) |
-| `--ink-2` | `#1A120C` | Raised surfaces, cards on dark |
-| `--brown` | `#382416` | Borders on dark, secondary buttons, gradient glow |
-| `--grey-brown` | `#6C5F51` | Muted text on dark, dotted rules |
-| `--cream` | `#FFEDD7` | Primary text on dark, light buttons |
-| `--cream-dim` | `#F6E0C6` | Secondary light surfaces |
-| `--orange` | `#DC5000` | **Single accent**: CTAs, highlighted words, blueprint lines, active nav |
-| `--orange-glow` | `rgba(220,80,0,.35)` | Rim-light glows, hover halos |
-| `--olive` | `#445231` | Blueprint intro background, cutting mat |
-| `--olive-2` | `#5D6C49` | Mat grid lines |
+| `--ink` | `#151311` | Page background: near-black with a slight warm cast. Never pure black |
+| `--ink-2` | `#1E1B18` | Raised surfaces, cards |
+| `--brown` | `#312D29` | Borders, secondary button outlines (name is legacy: it's a warm dark grey) |
+| `--grey-brown` | `#8F8A83` | Muted text, labels, dotted rules |
+| `--cream` | `#F2EFEA` | Primary text, light (filled) buttons: slightly warm off-white. Never pure white |
+| `--cream-dim` | `#CCC7BF` | Secondary text |
+| `--orange` | `#F2EFEA` | **Accent slot, intentionally the same off-white: there is no accent colour.** "Highlighted" words are just full-strength text |
+| `--orange-glow` | `rgba(242,239,234,.18)` | Hover halos |
+| `--olive` | `#445231` | Legacy (old cutting mat); unused on current pages |
+| `--olive-2` | `#5D6C49` | Legacy |
 | `--studio-1` | `#D9D9D9` | Light studio pages (printer hero) |
 | `--studio-2` | `#CBCBCB` | Light studio secondary (printer Core-XY section) |
 | `--studio-3` | `#F5F5F7` | Light studio bg (printer specs / CAD) |
 | `--studio-ink` | `#1D1D1F` | Text on light studio |
 | `--studio-muted` | `#86868B` / `#BFBFBF` | Labels on light studio |
-| Printer v1 palette | `#1B1B1B` `#2F2E2B` `#3D3C3A` `#BFBFBF` `#8D8D8D` `#F8F8F8` | **Printer page only** (preserved v1 values, used as arbitrary Tailwind colours in `components/printer/`) |
 | `--studio-warm` | `#E6E0D7` | Warm light sweep behind the Cycles product renders (Selected Works tiles); renders are lit on the same colour |
+| Printer v1 palette | `#1B1B1B` `#2F2E2B` `#3D3C3A` `#BFBFBF` `#8D8D8D` `#F8F8F8` `#DC5000` | **Printer page only** (preserved v1 values, used as arbitrary Tailwind colours in `components/printer/`; its orange is pinned as `#DC5000` so the palette change doesn't touch it) |
 
-Rules: one accent only (orange). Large surfaces are ink or studio grey; colour comes from the **models' materials**
-and photography. Text contrast ≥ 4.5:1 (cream on ink passes easily; grey-brown only for ≥ 14px labels).
+Rules:
+- **No accent colour.** Black and white only (warm-tinted). Emphasis comes from weight, size and contrast
+  (full-strength `cream` vs `cream-dim` / `grey-brown`), not hue.
+- **Never pure `#000` / `#fff`.** Keep the slight warm cast; Ansh rejected a cool cast and a strictly neutral grey.
+  Don't drift back to brown either (the old `#100904` read brown).
+- Anything **filled** with the accent/light colour (`bg-orange`, `bg-cream`, the `orange` and `cream` pills, active
+  toggles) uses **dark text** (`text-ink`), or the label disappears.
+- Data-viz that needs to tell two things apart uses brightness (cream vs grey-brown), e.g. waterjet holes vs outline.
+  Real-world colour coding that must match a source (Ansys tag colours) may keep its own colours.
+- Large surfaces are ink (or studio grey on the printer page); colour comes from the **models' materials** and
+  photography.
+- Text contrast ≥ 4.5:1 (cream on ink passes easily; grey-brown only for labels).
+- Rejected on 2026-12-10, don't revisit: a light off-white "paper" theme (read like Anthropic's palette), a blue
+  accent, a cool-grey ground.
 
-Background warmth: subtle radial gradient of `--brown` → `--ink` behind hero objects (Oryzo does this — a warm glow
-bottom-left that drifts with scroll).
+**Light sections** (Ansh, 2026-12-10). Pages alternate light and dark section by section; the landing goes
+hero **light** → showcase **dark** → selected works **light** → contact + footer **dark**. A light section is the
+same palette inverted: add `tone-light` (re-points the tokens for that section, `globals.css`) and
+`data-nav-theme="light"` (nav turns dark over it, and its hover dims to grey-brown instead of the off-white accent).
+
+| Light-section token value | Hex |
+|---|---|
+| ground (`--ink`) | `#F2EFEA` |
+| raised (`--ink-2`) | `#E8E4DD` |
+| borders (`--brown`) | `#D7D1C8` |
+| muted text (`--grey-brown`) | `#6E6860` |
+| text + accent slot (`--cream`, `--orange`) | `#151311` |
+| secondary text (`--cream-dim`) | `#3D3833` |
+
+The centred hero name uses `--name-mid` `#7A746C`: a mid warm grey with ~3.9:1 contrast against both the light
+ground and the black part renders floating behind it (Ansh asked for more contrast; still no hue).
+
+Only sections **without 3D** can be light: the shared WebGL canvas sits behind the page and an opaque light section
+would cover it. 3D sections stay dark (their backdrop glow is drawn in WebGL against `--ink`).
+
+Background warmth: soft warm-grey radial glow behind hero objects (`GlowBackdrop` in 3D, a CSS radial gradient in
+the landing hero), fading into `--ink`.
 
 ## 3. Typography
 
@@ -111,7 +152,6 @@ Inline highlight in body (from Oryzo reviews): key phrase coloured orange, not b
 | **Part popover** | On clicking a 3D part: small card with part name (display h4), mono spec line, 1–2 sentence note. Placed in the page's text column next to the part list, **not** over the model (a glass card over the live canvas hazes it — 3D_GUIDE §7b rule 26); the part is marked by its orange label + rim highlight. (Steering wheel, 2026-10-22.) |
 | **Progress counter** | Bottom bar: chapter name left, thin orange progress line, `03 / 10` right (mono). Right-edge dot nav on desktop. |
 | **Tool chips** | Rounded-xl square tiles with a tool logo (preserves the printer hero's "Tools Used" pattern). On dark pages: `--ink-2` bg, brown border. |
-| **Grain** | Fixed full-screen noise overlay at ~6% opacity, `mix-blend-mode: overlay`, CSS-animated steps. Use a local noise PNG (not a remote URL). |
 | **Stat** | Huge number (display) + mono label below: `65` / `MERCHANT SIGN-UPS`. |
 | **Loop video** (`ui/LoopVideo`, added 2026-10-22 for the steering wheel) | Inline shop footage: muted, looping, `playsInline`, **MP4 (H.264) source first**, then WebM (iOS may pick WebM and fail to decode it); poster = the loop's first frame; plays only while on screen. If autoplay is refused (Low Power Mode) or reduced motion is on, a small Play pill shows and a tap plays it. Rounded 12px like photos, mono caption below. Not a PIP (that's for reels). |
 | **Figure** (`ui/Figure`) | Photo or loop with a mono caption below (`type-label`, grey-brown) — rounded 12px, never text over the image. |

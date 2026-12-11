@@ -38,6 +38,8 @@ export function Nav() {
   }, [pathname]);
 
   const tone = light && !open ? "text-studio-ink" : "text-cream";
+  // the accent slot is off-white, so over light sections hover dims instead (it would vanish otherwise)
+  const hover = light && !open ? "hover:text-grey-brown" : "hover:text-orange";
 
   // Lock page scroll while the mobile overlay is open; close on Escape.
   useEffect(() => {
@@ -57,7 +59,7 @@ export function Nav() {
       <Link
         href="/"
         aria-label={`${site.name}, home`}
-        className={`type-label ${tone} transition-colors hover:text-orange`}
+        className={`type-label ${tone} transition-colors ${hover}`}
         onClick={() => setOpen(false)}
       >
         {site.subBrand}
@@ -70,7 +72,7 @@ export function Nav() {
               {i > 0 && <span className="text-grey-brown">·</span>}
               <Link
                 href={item.href}
-                className="border-b border-dotted border-transparent pb-0.5 transition-colors hover:border-orange hover:text-orange"
+                className={`border-b border-dotted border-transparent pb-0.5 transition-colors hover:border-current ${hover}`}
               >
                 {item.label}
               </Link>

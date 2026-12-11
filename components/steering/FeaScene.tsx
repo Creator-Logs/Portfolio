@@ -16,7 +16,7 @@ const SRC = "/models/steering-wheel/fea.glb";
 const FILL = 0.9; // share of the viewport the framed region fills (the whole stack, plate included)
 const LOAD_RAMP_S = 2.4;
 
-const ORANGE = new THREE.Color("#DC5000");
+const ORANGE = new THREE.Color("#F2EFEA"); // accent slot (site has no accent colour: off-white)
 const arrowMaterial = new THREE.MeshBasicMaterial({ color: ORANGE, toneMapped: false });
 
 const tmp = new THREE.Vector3();

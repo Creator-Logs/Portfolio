@@ -140,7 +140,7 @@ export function CoreXYDemo() {
               onContextMenu={(e) => e.preventDefault()}
               className={`touch-none select-none rounded-xl border px-4 py-3 text-left text-base font-medium transition-colors md:text-lg ${
                 active?.id === m.id
-                  ? "border-orange bg-orange text-[#F8F8F8]"
+                  ? "border-[#DC5000] bg-[#DC5000] text-[#F8F8F8]"
                   : "border-studio-muted bg-[#BFBFBF]/40 hover:bg-[#BFBFBF]"
               }`}
             >
@@ -154,7 +154,7 @@ export function CoreXYDemo() {
             type="checkbox"
             checked={reverse}
             onChange={(e) => setReverse(e.target.checked)}
-            className="size-4 accent-orange"
+            className="size-4 accent-[#DC5000]"
           />
           Reverse direction
         </label>

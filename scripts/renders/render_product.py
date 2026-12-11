@@ -1,5 +1,7 @@
 """
 Product stills for the landing's Selected Works tiles (light studio sweep) - Blender Cycles, headless.
+With "floating": true in the config, renders the product alone on a transparent background instead (no sweep,
+no floor shadow) for the landing hero's floating renders; "rot_deg" [x, y, z] tilts it into a floating pose.
 Run:  scripts/renders/render.sh <slug>          (wraps the call below + WebP encode)
       blender -b --factory-startup -P scripts/renders/render_product.py -- <config.json> <in.glb> <out.png>
 
@@ -65,7 +67,9 @@ bpy.context.scene.collection.objects.link(root)
 for o in model:
     if o.parent is None:
         o.parent = root
-root.rotation_euler = (0, 0, math.radians(cfg.get("yaw_deg", 0)))
+FLOATING = cfg.get("floating", False)
+rx, ry, rz = cfg.get("rot_deg", [0, 0, cfg.get("yaw_deg", 0)])
+root.rotation_euler = (math.radians(rx), math.radians(ry), math.radians(rz))
 bpy.context.view_layer.update()
 
 
@@ -197,7 +201,7 @@ for m in bpy.data.materials:
 
 
 # -- studio: warm cyclorama sweep, big soft key, fill, rim --------------------------------
-SWEEP = lin(cfg.get("sweep", "#E6E0D7"))
+SWEEP = lin(cfg.get("sweep", "#FFFFFF" if FLOATING else "#E6E0D7"))
 R = size * 6
 bpy.ops.mesh.primitive_plane_add(size=1)
 sweep = bpy.context.active_object
@@ -227,6 +231,8 @@ sb = smat.node_tree.nodes["Principled BSDF"]
 sb.inputs["Base Color"].default_value = SWEEP
 sb.inputs["Roughness"].default_value = 0.9
 me.materials.append(smat)
+if FLOATING:
+    bpy.data.objects.remove(sweep)  # nothing behind the product: it floats on a transparent film
 
 
 def area_light(name, loc, energy, size_xy, color="#FFFFFF", target=None):
@@ -245,14 +251,21 @@ def area_light(name, loc, energy, size_xy, color="#FFFFFF", target=None):
 
 s2 = size * size
 k = cfg.get("light", 1.0)
-area_light("key", (-0.9, -0.6, 1.6), 90 * s2 * k, (size * 1.6, size * 1.2), "#FFF4E8")
-area_light("fill", (1.4, -1.0, 0.5), 14 * s2 * k, (size * 1.5, size * 1.5), "#FFF8F0")
-area_light("rim", (0.9, 1.2, 1.0), 70 * s2 * k, (size * 0.25, size * 1.4), "#FFFFFF")
-area_light("top", (0, 0, 2.2), 25 * s2 * k, (size * 2.5, size * 2.5), "#FFFFFF")
+LIGHTING = cfg.get("lighting", "studio")
+if LIGHTING == "softbox":
+    # Ansh's reference look (landing hero, jump-load render): an even white environment does almost all the
+    # lighting, plus one big neutral overhead softbox. Blacks stay deep; up-facing surfaces get a soft grey sheen.
+    # No warm tint, no rim.
+    area_light("top", (-0.2, -0.3, 2.4), 40 * s2 * k, (size * 3.0, size * 3.0), "#FFFFFF")
+else:
+    area_light("key", (-0.9, -0.6, 1.6), 90 * s2 * k, (size * 1.6, size * 1.2), "#FFF4E8")
+    area_light("fill", (1.4, -1.0, 0.5), 14 * s2 * k, (size * 1.5, size * 1.5), "#FFF8F0")
+    area_light("rim", (0.9, 1.2, 1.0), 70 * s2 * k, (size * 0.25, size * 1.4), "#FFFFFF")
+    area_light("top", (0, 0, 2.2), 25 * s2 * k, (size * 2.5, size * 2.5), "#FFFFFF")
 world = bpy.data.worlds.new("w")
 world.use_nodes = True
 world.node_tree.nodes["Background"].inputs["Color"].default_value = SWEEP
-world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.25
+world.node_tree.nodes["Background"].inputs["Strength"].default_value = cfg.get("world", 0.25)
 bpy.context.scene.world = world
 
 # -- camera -------------------------------------------------------------------------------
@@ -294,7 +307,7 @@ sc.cycles.samples = cfg.get("samples", 384)
 sc.cycles.use_denoising = True
 sc.cycles.max_bounces = 8
 sc.render.resolution_x, sc.render.resolution_y = w, h
-sc.render.film_transparent = False
+sc.render.film_transparent = FLOATING
 sc.view_settings.view_transform = "AgX"
 try:
     sc.view_settings.look = "AgX - Medium High Contrast"
@@ -302,6 +315,7 @@ except TypeError:
     pass
 sc.view_settings.exposure = cfg.get("exposure", 0)
 sc.render.image_settings.file_format = "PNG"
+sc.render.image_settings.color_mode = "RGBA" if FLOATING else "RGB"
 sc.render.image_settings.color_depth = "16"
 sc.render.filepath = out
 bpy.ops.render.render(write_still=True)

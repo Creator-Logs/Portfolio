@@ -180,3 +180,28 @@ Visuals pass (2026-10-22, Ansh: "lighting and shading look amateur… just colou
 Phase 9 (bench, 2026-10-22): `content/skills.ts`; "Used in" links only where the resume ties a skill to a project
 (TypeScript/SQL have none; Raspberry Pi/CAN note the out-of-scope Illini EV telemetry; DFM/injection molding = coursework).
 - Note for the printer session: the v1 printer page overflows horizontally at 375px (see `reference/printer-v1-mobile.png`).
+Hero rework (2026-12-10, Ansh):
+- **3D mat hero removed** (HeroScene / HeroMatScene / CuttingMat / trinkets deleted). Hero is now type on the left and
+  three CSS-floating part render slots on the right (`components/landing/HeroRenders.tsx`, `content/heroRenders.ts`):
+  steering wheel, 3D printer, jump load monitoring. Placeholders until Ansh sends transparent renders; set `src` per slot.
+- Tagline line ("Systems Engineering & Design @ UIUC…") removed from the hero.
+- **Projects trimmed to three:** steering wheel, 3D printer, and the IMU device reframed as the
+  **Athletic Load Management System** (slug `athletic-load-management`). Camera gimbal, TapCarry and Garage Inventory removed.
+- **Toolchain (bench) section removed** (2026-12-10, Ansh): `Bench.tsx` and `content/skills.ts` deleted.
+- **Toolchain (bench) section removed** (2026-12-10, Ansh): `Bench.tsx` and `content/skills.ts` deleted.
+- **Showcase heading** changed to **DESIGNED AND / MANUFACTURED.** (last line orange) (2026-12-10, Ansh).
+- **No grain** (2026-12-10, Ansh): grain overlay removed site-wide.
+- **Graphite theme** (2026-12-10, Ansh): tried a light paper theme first; Ansh said it looked like Anthropic's palette.
+  Landing is now neutral near-black (`--graphite`) with off-white type (`--snow`). A blue accent was tried and dropped:
+  **no accent colour at all**, black and white only (orange maps to snow on the landing). Greys went
+  cool (rejected) → strictly neutral → **slightly warm** (final): bg `#151311`, text `#F2EFEA`.
+- **Warm Graphite is the site-wide design language** (2026-12-10, Ansh): tokens changed in `@theme`, the
+  landing-only scope was removed; steering page follows; printer page keeps its pinned `#DC5000`. See DESIGN.md §2. No pure black/white. Showcase poster (`showcase.webp`) is still the warm capture; re-shoot on graphite.
+- **Alternating sections** (2026-12-10, Ansh): hero light, showcase dark, selected works light, contact dark (`tone-light`, DESIGN.md §2 "Light sections").
+- **Hero renders** (2026-12-10): jump load = Ansh's own render (white keyed to alpha). Steering wheel + 3D printer are
+  rendered headless in Blender to match it: `scripts/renders/hero.sh <slug>` (configs in `scripts/renders/hero/`),
+  using `render_product.py`'s new `floating` mode (transparent film, no sweep, `rot_deg` pose) and `softbox`
+  lighting (Ansh: "lighting like the jump load image"): white world at 0.4 + one big neutral overhead softbox,
+  no warm key / fill / rim. Blacks stay deep; clear-coated carbon goes grey if the world is brighter.
+- **Hero layout v2** (2026-12-10, Ansh): name centred (`--h1-center`, 230u desktop / 92u mobile), the three renders float *in front of* it (first behind, then Ansh flipped it) (`HeroRenders`, positions in `content/heroRenders.ts`). Sizes: first contrasting (jump load largest), then Ansh asked for all three as big as the jump load image (matched by area). Intro card bottom-left, scroll cue bottom-centre.
+- **Hero composition** (2026-12-10): inverted triangle on desktop (wheel top-left over the "A" of ANSH, printer top-right over the "H", jump load bottom-centre under GUPTA), name lifted (`md:pb-[16svh]`) to make room. Scroll cue moved to bottom-right on the hero (the jump load owns bottom-centre). A zigzag alternative was rejected: the gimbal hid most of the "U".

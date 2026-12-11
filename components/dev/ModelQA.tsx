@@ -10,7 +10,7 @@ type Props = { src: string; view: number; env: StudioPreset; explode?: number };
 
 export function ModelQA({ src, view, env, explode }: Props) {
   useEffect(() => {
-    document.documentElement.classList.add("qa"); // hides nav + animated grain so screenshots are deterministic
+    document.documentElement.classList.add("qa"); // hides nav so screenshots are deterministic
     return () => document.documentElement.classList.remove("qa");
   }, []);
   return (

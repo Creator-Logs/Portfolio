@@ -11,7 +11,7 @@ import { useScrollProgress } from "@/hooks/useScrollProgress";
 // progress value drives the wheel's turn and the paragraph's word-by-word reveal.
 const ShowcaseScene = lazy(() => import("./ShowcaseScene"));
 
-const HEADING = ["Designed.", "Machined.", "Coded."]; // Ansh, Phase 6
+const HEADING = ["Designed and", "manufactured."]; // Ansh, 2026-12-10 (was Designed. / Machined. / Coded.)
 const PARAGRAPH =
   "Every part on this page is something I designed in CAD and then made: on a lathe, a CNC mill, a waterjet, a printer, or in code. Systems Engineering & Design at UIUC.";
 const WORDS = PARAGRAPH.split(" ");
@@ -59,7 +59,7 @@ export function Showcase() {
         </SceneBlock>
 
         <div className="px-page pointer-events-none relative z-10 flex h-full flex-col justify-between pb-10 pt-24 md:flex-row md:items-center md:pb-0 md:pt-0">
-          <h2 id="about-heading" className="type-h2 md:max-w-[30%]">
+          <h2 id="about-heading" className="type-h2 md:max-w-[36%]">
             {HEADING.map((line, i) => (
               <span key={line} className={`block ${i === HEADING.length - 1 ? "text-orange" : ""}`}>
                 {line}

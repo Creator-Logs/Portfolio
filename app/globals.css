@@ -4,14 +4,17 @@
    Colours are Tailwind theme vars, so `bg-ink`, `text-cream`, `border-brown` etc. work,
    and 3D/GSAP code can read them with getComputedStyle. */
 @theme {
-  --color-ink: #100904;
-  --color-ink-2: #1a120c;
-  --color-brown: #382416;
-  --color-grey-brown: #6c5f51;
-  --color-cream: #ffedd7;
-  --color-cream-dim: #f6e0c6;
-  --color-orange: #dc5000;
-  --color-orange-glow: rgba(220, 80, 0, 0.35);
+  /* Site palette (Ansh, 2026-12-10): warm graphite. Slightly warm near-black ground, slightly warm off-white
+     type, NO accent colour, never #000 / #fff. Token names are kept from the old "Dark Workshop" palette so
+     components did not have to change: `orange` is the accent slot and now holds the off-white. */
+  --color-ink: #151311;
+  --color-ink-2: #1e1b18;
+  --color-brown: #312d29;
+  --color-grey-brown: #8f8a83;
+  --color-cream: #f2efea;
+  --color-cream-dim: #ccc7bf;
+  --color-orange: #f2efea;
+  --color-orange-glow: rgba(242, 239, 234, 0.18);
   --color-olive: #445231;
   --color-olive-2: #5d6c49;
   --color-studio-1: #d9d9d9;
@@ -19,6 +22,9 @@
   --color-studio-3: #f5f5f7;
   --color-studio-ink: #1d1d1f;
   --color-studio-muted: #86868b;
+  /* Hero name on the light hero: mid warm grey, ~3.9:1 against both the off-white ground and the black part
+     renders floating behind it, so letters stay readable where a part tucks under them (Ansh, 2026-12-10). */
+  --color-name-mid: #7a746c;
   --color-studio-warm: #e6e0d7; /* product-render sweep (Selected Works tiles) */
 
   --font-display: var(--font-cabinet), "Arial Narrow", sans-serif;
@@ -33,6 +39,7 @@
   --u: calc(100vw / 343);
   --h1: calc(96 * var(--u) * 0.94);
   --h1-hero: calc(60 * var(--u)); /* landing wordmark — smaller on phones so it clears the models */
+  --h1-center: calc(92 * var(--u)); /* landing hero: centred name with the parts floating behind it */
   --h2: calc(38 * var(--u));
   --h3: calc(26 * var(--u));
   --h4: calc(16 * var(--u));
@@ -47,6 +54,7 @@
     --u: min(calc(100vw / 1800), calc(100vh / 820));
     --h1: calc(164 * var(--u));
     --h1-hero: var(--h1);
+    --h1-center: calc(230 * var(--u));
     --h2: calc(68 * var(--u));
     --h3: calc(45 * var(--u));
     --h4: calc(32 * var(--u));
@@ -113,8 +121,8 @@
 }
 /* No backdrop-filter: blurring a live WebGL canvas every frame stalls scrolling (3D_GUIDE §7b). */
 @utility glass {
-  background: rgba(26, 18, 12, 0.72);
-  border: 1px solid rgba(255, 237, 215, 0.12);
+  background: rgba(30, 27, 24, 0.72);
+  border: 1px solid var(--color-brown);
 }
 
 /* ── Base ───────────────────────────────────────────────────────────────── */
@@ -131,8 +139,8 @@
     overflow-x: clip;
   }
   ::selection {
-    background: var(--color-orange);
-    color: var(--color-cream);
+    background: var(--color-cream);
+    color: var(--color-ink);
   }
   :focus-visible {
     outline: 1px dashed var(--color-orange);
@@ -140,26 +148,44 @@
   }
 }
 
-/* ── Grain (DESIGN.md §5) ───────────────────────────────────────────────
-   Static, normal-blended, viewport-sized. mix-blend-mode / an animated oversized layer over the
-   WebGL canvas forced full recompositing every frame and froze scrolling (3D_GUIDE §7b). */
-.grain {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 60;
-  opacity: 0.05;
-  background-image: url("/textures/noise.png");
-  background-size: 256px 256px;
+/* ── Light sections (DESIGN.md §2 "Light sections") ─────────────────────────
+   The same warm graphite palette, inverted: a section with `tone-light` re-points the tokens for itself and
+   its children, so components keep `bg-ink` / `text-cream` and come out dark-on-light. Only for sections with
+   no 3D: the shared WebGL canvas sits behind the page, and an opaque section would cover it. Pair with
+   data-nav-theme="light" so the nav turns dark over it. */
+.tone-light {
+  --color-ink: #f2efea;
+  --color-ink-2: #e8e4dd;
+  --color-brown: #d7d1c8;
+  --color-grey-brown: #6e6860;
+  --color-cream: #151311;
+  --color-cream-dim: #3d3833;
+  --color-orange: #151311;
+  --color-orange-glow: rgba(21, 19, 17, 0.14);
+  background-color: var(--color-ink);
+  color: var(--color-cream);
+}
+.tone-light .glass {
+  background: rgba(232, 228, 221, 0.8);
+}
+
+/* Landing hero: floating part renders (HeroRenders). */
+@keyframes hero-float {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
+  50% { transform: translate3d(0, -14px, 0) rotate(1deg); }
+}
+.hero-float {
+  animation: hero-float 6s ease-in-out infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .hero-float { animation: none; }
 }
 
 /* Dev QA pages (/dev/*): hide chrome that would make screenshots non-deterministic. */
 .qa header,
-.qa .grain,
 .qa nextjs-portal {
   display: none;
 }
@@ -167,7 +193,6 @@
 /* Poster capture (?poster, scripts/posters.sh): only the 3D canvas, so the still matches the live frame
    underneath the page's own type. visibility keeps the layout the drei Views track. */
 .poster header,
-.poster .grain,
 .poster footer,
 .poster nextjs-portal {
   display: none;
