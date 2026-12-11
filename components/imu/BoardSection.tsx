@@ -7,13 +7,14 @@ import { SpecLine } from "@/components/ui/SpecLine";
 import { board as b } from "@/content/imu-wearable";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-// §2 The board (imu-jump-wearable.md): light section. The assembled board and its layout, the full schematic
-// (tap to open full size, so it reads on a phone), a signal + power diagram, and "why these parts" cards.
-// Diagram: data links solid, power links dashed (DESIGN §5 System diagram). Links fade in once on scroll-in.
+// §2 The board (imu-jump-wearable.md): light section. Schematic + layout side by side at one height (tap the
+// schematic for full size), the board render under them, a signal + power diagram with part renders, and
+// "why these parts" cards. Diagram: data links solid, power links dashed (DESIGN §5). Links fade in on scroll-in.
 
 const up = (t: string) => t.toUpperCase();
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const d = b.diagram;
+type Img = { src: string; w: number; h: number };
 
 type Dir = "r" | "l";
 const head = (x: number, y: number, dir: Dir) =>
@@ -21,22 +22,42 @@ const head = (x: number, y: number, dir: Dir) =>
 
 // Links in the viewBox: path, dashed (power), arrowheads, label position, fade delay (s).
 const LINKS: { d: string; dashed?: boolean; heads: [number, number, Dir][]; label: string; lx: number; ly: number; delay: number }[] = [
-  { d: "M260 72 H436", heads: [[440, 72, "r"]], label: d.links.i2c, lx: 278, ly: 60, delay: 0 },
-  { d: "M444 116 H264", dashed: true, heads: [[260, 116, "l"]], label: d.links.rail, lx: 278, ly: 138, delay: 0.15 },
-  { d: "M760 90 H936", heads: [[940, 90, "r"]], label: d.links.ble, lx: 778, ly: 78, delay: 0.3 },
-  { d: "M264 250 H436", dashed: true, heads: [[260, 250, "l"], [440, 250, "r"]], label: d.links.charge, lx: 278, ly: 238, delay: 0.45 },
-  { d: "M940 250 H764", dashed: true, heads: [[760, 250, "l"]], label: d.links.usb, lx: 778, ly: 238, delay: 0.6 },
+  { d: "M240 55 H436", heads: [[440, 55, "r"]], label: d.links.i2c, lx: 258, ly: 43, delay: 0 },
+  { d: "M444 100 H244", dashed: true, heads: [[240, 100, "l"]], label: d.links.rail, lx: 258, ly: 122, delay: 0.15 },
+  { d: "M760 75 H956", heads: [[960, 75, "r"]], label: d.links.ble, lx: 778, ly: 63, delay: 0.3 },
+  { d: "M244 345 H436", dashed: true, heads: [[240, 345, "l"], [440, 345, "r"]], label: d.links.charge, lx: 258, ly: 333, delay: 0.45 },
+  { d: "M960 345 H764", dashed: true, heads: [[760, 345, "l"]], label: d.links.usb, lx: 778, ly: 333, delay: 0.6 },
 ];
 
-function Box({ x, y, w, h, title, line }: { x: number; y: number; w: number; h: number; title: string; line: string }) {
+// A part: its render on a studio tile (the colour the renders sit on in §1), name and line below.
+function Part({ x, y, w, h, title, line, img }: { x: number; y: number; w: number; h: number; title: string; line: string; img?: Img }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={10} className="fill-ink-2 stroke-brown" />
-      <text x={x + 22} y={y + 42} className="fill-cream font-display" fontSize={24} fontWeight={800}>
+      <rect x={x} y={y} width={w} height={h} rx={12} className="fill-studio-warm" />
+      {img && <image href={img.src} x={x + 22} y={y + 18} width={w - 44} height={h - 36} preserveAspectRatio="xMidYMid meet" />}
+      <text x={x} y={y + h + 32} className="fill-cream font-display" fontSize={24} fontWeight={800}>
         {up(title)}
       </text>
-      <text x={x + 22} y={y + 68} className="fill-cream-dim font-sans" fontSize={15}>
+      <text x={x} y={y + h + 56} className="fill-cream-dim font-sans" fontSize={15}>
         {line}
+      </text>
+    </g>
+  );
+}
+
+// The laptop is drawn (DESIGN §5: a computer is never a photo), on the same tile as the parts.
+function LaptopTile({ x, y }: { x: number; y: number }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={240} height={150} rx={12} className="fill-studio-warm" />
+      <rect x={x + 52} y={y + 26} width={136} height={86} rx={6} className="fill-ink-2 stroke-grey-brown" strokeWidth={1.5} />
+      <rect x={x + 60} y={y + 34} width={120} height={70} rx={3} className="fill-cream" opacity={0.85} />
+      <path d={`M${x + 38} ${y + 114} H${x + 202} L${x + 210} ${y + 124} H${x + 30} Z`} className="fill-ink-2 stroke-grey-brown" strokeWidth={1.5} />
+      <text x={x} y={y + 182} className="fill-cream font-display" fontSize={24} fontWeight={800}>
+        {up(d.laptop.title)}
+      </text>
+      <text x={x} y={y + 206} className="fill-cream-dim font-sans" fontSize={15}>
+        {d.laptop.line}
       </text>
     </g>
   );
@@ -46,16 +67,16 @@ function Diagram({ shown }: { shown: boolean }) {
   const fade = (delay: number): React.CSSProperties => ({ opacity: shown ? 1 : 0, transition: `opacity 0.6s ${EASE} ${delay}s` });
   return (
     <svg
-      viewBox="0 0 1200 350"
+      viewBox="0 0 1200 500"
       className="hidden w-full md:block"
       role="img"
-      aria-label={`Signal and power diagram. The BMI088 sends accel and gyro data to the XIAO ESP32-C3 over I2C at 400 kHz and is powered from its 3.3 V rail. The XIAO streams to the laptop over Bluetooth LE 5. A 3.7 V 400 mAh battery charges on the XIAO, from USB-C, which also flashes the firmware.`}
+      aria-label="Signal and power diagram. The BMI088 sends accel and gyro data to the XIAO ESP32-C3 over I2C at 400 kHz and is powered from its 3.3 V rail. The XIAO streams to the laptop over Bluetooth LE 5. A 3.7 V 400 mAh battery charges on the XIAO, from USB-C, which also flashes the firmware."
     >
-      <Box x={0} y={30} w={260} h={110} {...d.imu} />
-      <Box x={440} y={30} w={320} h={270} {...d.mcu} />
-      <Box x={940} y={30} w={260} h={110} {...d.laptop} />
-      <Box x={0} y={196} w={260} h={104} {...d.battery} />
-      <Box x={940} y={196} w={260} h={104} {...d.usb} />
+      <Part x={0} y={0} w={240} h={150} {...d.imu} />
+      <Part x={440} y={40} w={320} h={320} {...d.mcu} />
+      <LaptopTile x={960} y={0} />
+      <Part x={0} y={270} w={240} h={150} {...d.battery} />
+      <Part x={960} y={270} w={240} h={150} {...d.usb} />
 
       {LINKS.map((l) => (
         <g key={l.d} style={fade(l.delay)}>
@@ -69,22 +90,35 @@ function Diagram({ shown }: { shown: boolean }) {
         </g>
       ))}
 
-      {/* Legend */}
       <g className="fill-grey-brown font-mono" fontSize={12} letterSpacing="0.04em">
-        <line x1={0} x2={36} y1={338} y2={338} className="stroke-cream-dim" strokeWidth={1.5} />
-        <text x={46} y={342}>DATA</text>
-        <line x1={110} x2={146} y1={338} y2={338} className="stroke-cream-dim" strokeWidth={1.5} strokeDasharray="5 6" />
-        <text x={156} y={342}>POWER</text>
+        <line x1={440} x2={476} y1={482} y2={482} className="stroke-cream-dim" strokeWidth={1.5} />
+        <text x={486} y={486}>DATA</text>
+        <line x1={550} x2={586} y1={482} y2={482} className="stroke-cream-dim" strokeWidth={1.5} strokeDasharray="5 6" />
+        <text x={596} y={486}>POWER</text>
       </g>
     </svg>
   );
 }
 
-function Card({ title, line, children }: { title: string; line: string; children?: React.ReactNode }) {
+function Thumb({ img }: { img: Img }) {
   return (
-    <div className="rounded-xl border border-brown bg-ink-2 p-5">
-      <p className="type-h4">{title}</p>
-      <p className="type-body2 mt-1 text-cream-dim">{line}</p>
+    <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-studio-warm p-2">
+      {/* eslint-disable-next-line @next/next/no-img-element -- small part render sized by its tile */}
+      <img src={img.src} width={img.w} height={img.h} alt="" className="max-h-full w-auto" loading="lazy" />
+    </div>
+  );
+}
+
+function Card({ title, line, img, children }: { title: string; line: string; img?: Img; children?: React.ReactNode }) {
+  return (
+    <div className="rounded-xl border border-brown bg-ink-2 p-4">
+      <div className="flex items-center gap-4">
+        {img && <Thumb img={img} />}
+        <div>
+          <p className="type-h4">{title}</p>
+          <p className="type-body2 mt-1 text-cream-dim">{line}</p>
+        </div>
+      </div>
       {children}
     </div>
   );
@@ -139,13 +173,11 @@ export function BoardSection() {
     return () => io.disconnect();
   }, [seen]);
 
+  // Column widths proportional to each image's aspect ratio, so the two sit at exactly one height.
+  const cols = `${b.schematic.w / b.schematic.h}fr ${b.layout.w / b.layout.h}fr`;
+
   return (
-    <section
-      id="board"
-      data-nav-theme="light"
-      className="tone-light px-page scroll-mt-16 py-24 md:py-32"
-      aria-label="The board"
-    >
+    <section id="board" data-nav-theme="light" className="tone-light px-page scroll-mt-16 py-24 md:py-32" aria-label="The board">
       <div className="grid gap-6 md:grid-cols-16 md:gap-x-6">
         <ChapterHeader number="02" eyebrow="The board" lines={["Custom PCB.", "Built by hand."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
@@ -154,48 +186,45 @@ export function BoardSection() {
         </div>
       </div>
 
-      {/* Board in its case + layout, both capped to one screen height on desktop so the pair scans in one view.
-          The case render is white-backed: multiplied onto a raised tile. */}
-      <div className="mt-14 grid gap-8 md:mt-20 md:grid-cols-16 md:gap-x-6">
-        <figure className="md:col-span-11">
-          <div className="rounded-xl bg-ink-2 p-[3%]">
+      {/* Schematic + layout side by side (stacked on phones), board render below. */}
+      <div className="mt-14 grid gap-6 md:mt-20 md:[grid-template-columns:var(--cols)]" style={{ "--cols": cols } as React.CSSProperties}>
+        <figure>
+          <a href={b.schematic.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border border-brown bg-ink-2">
             <Image
-              src={b.case.src}
-              alt="Render of the wearable's board, a XIAO ESP32-C3 on the custom PCB with the BMI088, seated in its open case"
-              width={b.case.w}
-              height={b.case.h}
-              sizes="(max-width: 767px) 100vw, 66vw"
-              className="mx-auto h-auto w-full mix-blend-multiply md:max-h-[64vh] md:w-auto"
+              src={b.schematic.src}
+              alt="KiCad schematic: BMI088 on I2C with 4.7k pull-ups to the XIAO ESP32-C3, battery connector to the XIAO's battery pads, a push button, red and green status LEDs, and a 4-pin I2C header"
+              width={b.schematic.w}
+              height={b.schematic.h}
+              sizes="(max-width: 767px) 100vw, 75vw"
+              className="h-auto w-full mix-blend-multiply"
             />
-          </div>
-          <figcaption className="type-label mt-3 text-grey-brown">{b.case.caption}</figcaption>
+          </a>
+          <figcaption className="type-label mt-3 text-grey-brown">{b.schematic.caption}</figcaption>
         </figure>
-        <figure className="md:col-span-5">
+        <figure className="max-md:mx-auto max-md:w-3/5">
           <Image
             src={b.layout.src}
             alt="KiCad PCB layout of the two-layer board: the BMI088 and its I2C pull-ups at the top, the XIAO pads in the middle, the button, LEDs and battery connector at the bottom"
             width={b.layout.w}
             height={b.layout.h}
-            sizes="(max-width: 767px) 100vw, 30vw"
-            className="mx-auto h-auto w-full rounded-xl md:max-h-[calc(64vh+3.5rem)] md:w-auto"
+            sizes="(max-width: 767px) 60vw, 25vw"
+            className="h-auto w-full rounded-xl"
           />
           <figcaption className="type-label mt-3 text-grey-brown">{b.layout.caption}</figcaption>
         </figure>
       </div>
 
-      {/* Full schematic: a link to the image so it can be read full size on a phone. */}
-      <figure className="mt-8 md:mt-10">
-        <a href={b.schematic.src} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl border border-brown bg-ink-2">
-          <Image
-            src={b.schematic.src}
-            alt="KiCad schematic: BMI088 on I2C with 4.7k pull-ups to the XIAO ESP32-C3, battery connector to the XIAO's battery pads, a push button, red and green status LEDs, and a 4-pin I2C header"
-            width={b.schematic.w}
-            height={b.schematic.h}
-            sizes="100vw"
-            className="h-auto w-full mix-blend-multiply"
-          />
-        </a>
-        <figcaption className="type-label mt-3 text-grey-brown">{b.schematic.caption}</figcaption>
+      {/* White-backed render multiplied onto the ground (as in the hero), so it has no visible edge. */}
+      <figure className="mx-auto mt-10 md:mt-14 md:w-[68%]">
+        <Image
+          src={b.render.src}
+          alt="Render of the wearable: the open case showing the XIAO ESP32-C3 on the custom PCB with the BMI088, button and battery connector, next to the closed case"
+          width={b.render.w}
+          height={b.render.h}
+          sizes="(max-width: 767px) 100vw, 68vw"
+          className="h-auto w-full mix-blend-multiply"
+        />
+        <figcaption className="type-label mt-3 text-center text-grey-brown">{b.render.caption}</figcaption>
       </figure>
 
       <div className="mt-20 grid gap-14 md:mt-28">
@@ -211,10 +240,16 @@ export function BoardSection() {
           <SubHead>Why these parts</SubHead>
           <div className="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
             {b.parts.map((p) => (
-              <div key={p.title} className="rounded-xl border border-brown bg-ink-2 p-6">
-                <p className="type-h4">{p.title}</p>
-                <SpecLine className="mt-2">{p.spec}</SpecLine>
-                <p className="type-body2 mt-4 text-cream-dim">{p.line}</p>
+              <div key={p.title} className="rounded-xl border border-brown bg-ink-2 p-4">
+                <div className="flex h-36 items-center justify-center rounded-lg bg-studio-warm p-5">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- part render sized by its tile */}
+                  <img src={p.img.src} width={p.img.w} height={p.img.h} alt={`Render of the ${p.title}`} className="max-h-full w-auto" loading="lazy" />
+                </div>
+                <div className="px-2 pt-5 pb-2">
+                  <p className="type-h4">{p.title}</p>
+                  <SpecLine className="mt-2">{p.spec}</SpecLine>
+                  <p className="type-body2 mt-4 text-cream-dim">{p.line}</p>
+                </div>
               </div>
             ))}
           </div>

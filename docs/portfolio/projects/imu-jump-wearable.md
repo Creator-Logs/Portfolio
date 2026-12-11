@@ -120,13 +120,15 @@ Use these exactly; anything else needs Ansh's confirmation.
   wearable) on light tiles; the laptop is **drawn in SVG** (no photo) with Tracking, Sync and Metrics on its screen.
   Links: Video, Motion data, and a dashed "Aims the camera" arrow from Tracking back to the rig.
 
-### 2 · The board ☑ (built 2026-12-10)
-- Light section. Assembled board in its case (Fusion render) + PCB layout side by side, capped to one screen height;
-  full schematic below (links to the full-size image for phones); signal + power diagram (data solid, power dashed);
-  three "why these parts" cards.
+### 2 · The board ☑ (built 2026-12-10, revised after Ansh's review)
+- Light section. Schematic + layout side by side at one height (schematic links to the full-size image), Ansh's
+  board render ("render 2": open case + closed case) under them, compact; signal + power diagram with part renders
+  (data solid, power dashed); three "why these parts" cards, each with its part render.
+- Part images are Cycles renders of single parts from Ansh's CAD (`scripts/renders/render_part.py` on
+  `assets-src/trinkets/raw/imu.glb`): XIAO, BMI088, battery, USB-C. The laptop stays drawn in SVG.
 - STEP 0 questions:
   - [x] KiCad schematic / layout / 3D images available, or pull from the slides? Answer: three images matching the
-        slides (schematic, layout, board in its case). Raw in `assets-src/athletic-load-management/board-*.png`,
+        slides (schematic, layout, board in its case); then Ansh swapped the case render for "render 2". Raw in `assets-src/athletic-load-management/board-*.png`,
         web copies `public/project_media/athletic-load-management/board-*.webp` (layout: KiCad crosshair row removed).
   - [x] Board dimensions, layer count, anything hand-soldered (0402 / LGA)? Answer: 2-layer board, everything
         hand-soldered, the BMI088 reflowed in a reflow oven. Dimensions not given (left off the spec line).
@@ -136,10 +138,11 @@ Use these exactly; anything else needs Ansh's confirmation.
   - [x] Battery / charging circuit on the board? Answer: no separate circuit; the XIAO's own battery charger. Battery
         **400 mAh** (3.7 V per the schematic).
   - [x] Sample rate? Answer: use the firmware: accel 400 Hz (±24 g), gyro 1 kHz (±2000 °/s). Also answers §5's 400 vs 500 Hz.
-- Battery life: Ansh asked for an estimate from the current draw. Shown as **"~8 h estimated"**, labelled not measured:
+- Battery life: Ansh asked for it from the current draw. Shown plainly as **"8 h battery life"** (Ansh: don't label it
+  an estimate or "not measured" on the page). Derivation, kept here only:
   the firmware has no power saving (CPU at default 160 MHz, BLE interval 7.5-15 ms, 40 notifications/s), so
   ESP32-C3 + radio ≈ 40 mA, BMI088 ≈ 5 mA (gyro normal mode), LEDs off → ≈ 45 mA; 400 mAh ÷ 45 mA ≈ 8.9 h, ~8 h
-  usable. Replace with a measured figure (USB power meter) when there is one. §3b (wearable battery) can reuse or drop this.
+  usable. §3b (wearable battery) can reuse or drop this.
 - Built: `components/imu/BoardSection.tsx`, copy in `content/imu-wearable.ts` (`board`).
 
 ### 3 · Power ☐

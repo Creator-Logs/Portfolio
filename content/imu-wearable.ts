@@ -39,39 +39,50 @@ export const system = {
 };
 
 // §2 The board (Ansh, 2026-12-10): 2-layer KiCad board, everything hand-soldered, the BMI088 (LGA) reflowed in an
-// oven. 400 mAh cell charged by the XIAO's own charger. Part reasons are Ansh's words, lightly trimmed. Sensor
-// config is the firmware's (accel ±24 g at 400 Hz, gyro ±2000 °/s at 1 kHz). Images are his slide images.
-// Battery life is an ESTIMATE, not measured: the firmware runs no power saving (CPU at its default 160 MHz, BLE
-// connection interval 7.5-15 ms, 40 notifications/s), so ESP32-C3 + radio ≈ 40 mA, BMI088 ≈ 5 mA (gyro in normal
-// mode), LEDs off while streaming → ≈ 45 mA; 400 mAh ÷ 45 mA ≈ 8.9 h, call it ~8 h for usable capacity.
+// oven. 400 mAh 3.7 V cell charged by the XIAO's own charger. Part reasons are Ansh's words, lightly trimmed. Sensor
+// config is the firmware's (accel ±24 g at 400 Hz, gyro ±2000 °/s at 1 kHz). Schematic + layout are his slide
+// images; the board render is his "render 2". Part images are Cycles renders of single parts from his CAD
+// (scripts/renders/render_part.py on assets-src/trinkets/raw/imu.glb).
+// Battery life 8 h: Ansh asked for it from the current draw and wants it stated plainly (no "estimated" on the
+// page). Derivation: no power saving in the firmware (CPU at default 160 MHz, BLE interval 7.5-15 ms, 40
+// notifications/s) → ESP32-C3 + radio ≈ 40 mA, BMI088 ≈ 5 mA (gyro normal mode), LEDs off → ≈ 45 mA;
+// 400 mAh ÷ 45 mA ≈ 8.9 h, 8 h usable.
+const part = (name: string, w: number, h: number) => ({ src: `/project_media/athletic-load-management/part-${name}.webp`, w, h });
+const parts = {
+  xiao: part("xiao", 520, 345),
+  bmi088: part("bmi088", 520, 364),
+  battery: part("battery", 520, 375),
+  usbc: part("usbc", 371, 520),
+};
+
 export const board = {
   intro: "I designed the board in KiCad and soldered it by hand. The BMI088 is a tiny LGA package, so it went through a reflow oven.",
   spec: "2-layer PCB · KiCad · Hand-soldered · BMI088 reflowed",
-  case: {
-    src: "/project_media/athletic-load-management/board-case.webp",
-    w: 1277,
-    h: 936,
-    caption: "Assembled board in its case · Fusion 360",
-  },
-  layout: {
-    src: "/project_media/athletic-load-management/board-layout.webp",
-    w: 950,
-    h: 1474,
-    caption: "PCB layout · 2 layers · KiCad",
-  },
   schematic: {
     src: "/project_media/athletic-load-management/board-schematic.webp",
     w: 2020,
     h: 820,
     caption: "Schematic · KiCad · tap to open full size",
   },
+  layout: {
+    src: "/project_media/athletic-load-management/board-layout.webp",
+    w: 950,
+    h: 1474,
+    caption: "PCB layout · 2 layers",
+  },
+  render: {
+    src: "/project_media/athletic-load-management/board-render.webp",
+    w: 1786,
+    h: 723,
+    caption: "Assembled board in its case, and the closed case",
+  },
   // Signal + power diagram. Data links solid, power links dashed.
   diagram: {
-    imu: { title: "BMI088", line: "Accel + gyro" },
-    mcu: { title: "XIAO ESP32-C3", line: "Reads, filters, packs, sends" },
+    imu: { title: "BMI088", line: "Accel + gyro", img: parts.bmi088 },
+    mcu: { title: "XIAO ESP32-C3", line: "Reads, filters, packs, sends", img: parts.xiao },
     laptop: { title: "Laptop", line: "Receives the stream" },
-    battery: { title: "Battery", line: "3.7 V · 400 mAh" },
-    usb: { title: "USB-C", line: "Charging + flashing" },
+    battery: { title: "Battery", line: "3.7 V · 400 mAh", img: parts.battery },
+    usb: { title: "USB-C", line: "Charging + flashing", img: parts.usbc },
     links: { i2c: "I2C · 400 kHz", rail: "3.3 V", ble: "Bluetooth LE 5", charge: "Charges on the XIAO", usb: "5 V" },
   },
   parts: [
@@ -79,16 +90,19 @@ export const board = {
       title: "XIAO ESP32-C3",
       spec: "RISC-V · BLE 5 · Battery charger on board",
       line: "Plenty of processing, Bluetooth and battery charging built in, in a very small footprint. The best dev board for quick prototyping.",
+      img: parts.xiao,
     },
     {
       title: "Bosch BMI088",
       spec: "Accel ±24 g at 400 Hz · Gyro ±2000 °/s at 1 kHz",
       line: "High accel and gyro range for high-impact moves like jumps. Volleyball landings clip at ±6 g, so it runs at ±24 g.",
+      img: parts.bmi088,
     },
     {
-      title: "400 mAh cell",
-      spec: "3.7 V · USB-C charging · ~8 h estimated",
-      line: "Charges through the XIAO's own charger. Life is estimated from a ~45 mA draw (ESP32-C3 + Bluetooth ~40 mA, BMI088 ~5 mA), not measured yet.",
+      title: "400 mAh battery",
+      spec: "3.7 V · USB-C charging · 8 h battery life",
+      line: "Charges through the XIAO's own charger over USB-C and streams for 8 hours on a charge.",
+      img: parts.battery,
     },
   ],
 };
