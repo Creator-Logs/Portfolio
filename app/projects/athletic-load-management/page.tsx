@@ -3,6 +3,7 @@
 import type { Metadata } from "next";
 import { ImuHero } from "@/components/imu/ImuHero";
 import { SystemDiagram } from "@/components/imu/SystemDiagram";
+import { BoardSection } from "@/components/imu/BoardSection";
 import { NextProject } from "@/components/project/NextProject";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default function ImuWearablePage() {
     <main>
       <ImuHero />
       <SystemDiagram />
+      <BoardSection />
       <NextProject slug="steering-wheel" />
     </main>
   );
