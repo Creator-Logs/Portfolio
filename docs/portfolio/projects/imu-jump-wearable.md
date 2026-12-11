@@ -124,8 +124,9 @@ Use these exactly; anything else needs Ansh's confirmation.
 - Light section. Schematic + layout side by side at one height (schematic links to the full-size image), Ansh's
   board render ("render 2": open case + closed case) under them, compact; signal + power diagram with part renders
   (data solid, power dashed); three "why these parts" cards, each with its part render.
-- Part images are Cycles renders of single parts from Ansh's CAD (`scripts/renders/render_part.py` on
-  `assets-src/trinkets/raw/imu.glb`): XIAO, BMI088, battery, USB-C. The laptop stays drawn in SVG.
+- Battery image: a product photo of the same 3.7 V 400 mAh LiPo pouch, URL from Ansh (robu.in), multiplied onto its tile.
+- Other part images are Cycles renders of single parts from Ansh's CAD (`scripts/renders/render_part.py` on
+  `assets-src/trinkets/raw/imu.glb`): XIAO, BMI088, USB-C. The laptop stays drawn in SVG.
 - STEP 0 questions:
   - [x] KiCad schematic / layout / 3D images available, or pull from the slides? Answer: three images matching the
         slides (schematic, layout, board in its case); then Ansh swapped the case render for "render 2". Raw in `assets-src/athletic-load-management/board-*.png`,

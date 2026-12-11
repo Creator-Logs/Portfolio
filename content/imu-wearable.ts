@@ -42,16 +42,23 @@ export const system = {
 // oven. 400 mAh 3.7 V cell charged by the XIAO's own charger. Part reasons are Ansh's words, lightly trimmed. Sensor
 // config is the firmware's (accel ±24 g at 400 Hz, gyro ±2000 °/s at 1 kHz). Schematic + layout are his slide
 // images; the board render is his "render 2". Part images are Cycles renders of single parts from his CAD
-// (scripts/renders/render_part.py on assets-src/trinkets/raw/imu.glb).
+// (scripts/renders/render_part.py on assets-src/trinkets/raw/imu.glb), except the battery: a product photo of the
+// same 3.7 V 400 mAh LiPo pouch Ansh picked (robu.in), source in assets-src/.
 // Battery life 8 h: Ansh asked for it from the current draw and wants it stated plainly (no "estimated" on the
 // page). Derivation: no power saving in the firmware (CPU at default 160 MHz, BLE interval 7.5-15 ms, 40
 // notifications/s) → ESP32-C3 + radio ≈ 40 mA, BMI088 ≈ 5 mA (gyro normal mode), LEDs off → ≈ 45 mA;
 // 400 mAh ÷ 45 mA ≈ 8.9 h, 8 h usable.
-const part = (name: string, w: number, h: number) => ({ src: `/project_media/athletic-load-management/part-${name}.webp`, w, h });
+// `blend`: a white-backed photo, multiplied onto its tile so the white drops out.
+const part = (name: string, w: number, h: number, blend = false) => ({
+  src: `/project_media/athletic-load-management/part-${name}.webp`,
+  w,
+  h,
+  blend,
+});
 const parts = {
   xiao: part("xiao", 520, 345),
   bmi088: part("bmi088", 520, 364),
-  battery: part("battery", 520, 375),
+  battery: part("battery", 560, 473, true),
   usbc: part("usbc", 371, 520),
 };
 

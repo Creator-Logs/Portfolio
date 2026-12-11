@@ -14,7 +14,8 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 const up = (t: string) => t.toUpperCase();
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const d = b.diagram;
-type Img = { src: string; w: number; h: number };
+type Img = { src: string; w: number; h: number; blend?: boolean };
+const blendStyle = (img: Img): React.CSSProperties | undefined => (img.blend ? { mixBlendMode: "multiply" } : undefined);
 
 type Dir = "r" | "l";
 const head = (x: number, y: number, dir: Dir) =>
@@ -34,7 +35,7 @@ function Part({ x, y, w, h, title, line, img }: { x: number; y: number; w: numbe
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={12} className="fill-studio-warm" />
-      {img && <image href={img.src} x={x + 22} y={y + 18} width={w - 44} height={h - 36} preserveAspectRatio="xMidYMid meet" />}
+      {img && <image href={img.src} x={x + 22} y={y + 18} width={w - 44} height={h - 36} preserveAspectRatio="xMidYMid meet" style={blendStyle(img)} />}
       <text x={x} y={y + h + 32} className="fill-cream font-display" fontSize={24} fontWeight={800}>
         {up(title)}
       </text>
@@ -104,7 +105,7 @@ function Thumb({ img }: { img: Img }) {
   return (
     <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-studio-warm p-2">
       {/* eslint-disable-next-line @next/next/no-img-element -- small part render sized by its tile */}
-      <img src={img.src} width={img.w} height={img.h} alt="" className="max-h-full w-auto" loading="lazy" />
+      <img src={img.src} width={img.w} height={img.h} alt="" className="max-h-full w-auto" style={blendStyle(img)} loading="lazy" />
     </div>
   );
 }
@@ -243,7 +244,7 @@ export function BoardSection() {
               <div key={p.title} className="rounded-xl border border-brown bg-ink-2 p-4">
                 <div className="flex h-36 items-center justify-center rounded-lg bg-studio-warm p-5">
                   {/* eslint-disable-next-line @next/next/no-img-element -- part render sized by its tile */}
-                  <img src={p.img.src} width={p.img.w} height={p.img.h} alt={`Render of the ${p.title}`} className="max-h-full w-auto" loading="lazy" />
+                  <img src={p.img.src} width={p.img.w} height={p.img.h} alt={`Render of the ${p.title}`} className="max-h-full w-auto" style={blendStyle(p.img)} loading="lazy" />
                 </div>
                 <div className="px-2 pt-5 pb-2">
                   <p className="type-h4">{p.title}</p>
