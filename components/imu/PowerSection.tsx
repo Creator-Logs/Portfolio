@@ -9,7 +9,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 // §3 Power (imu-jump-wearable.md): dark section. The rig's 4S pack: exploded / assembled / cutaway renders + shop
 // photo in one row, then the power path
-// (pack → BMS + fuse → motor drivers → motors, and → buck → Teensy, with the laptop's USB diode-isolated),
+// (pack → BMS + fuse → motor drivers → motors, and → buck converter → Teensy),
 // then three spec cards. Same diagram language as §1 / §2; links fade in once on scroll-in.
 
 const up = (t: string) => t.toUpperCase();
@@ -26,7 +26,6 @@ const LINKS: { d: string; heads: [number, number, Dir][]; label?: string; lx?: n
   { d: "M480 235 V305 H506", heads: [[510, 305, "r"]], delay: 0.35 },
   { d: "M720 85 H806", heads: [[810, 85, "r"]], label: d.links.phases, lx: 732, ly: 73, delay: 0.5 },
   { d: "M720 305 H806", heads: [[810, 305, "r"]], label: d.links.logic, lx: 732, ly: 293, delay: 0.6 },
-  { d: "M720 465 H905 V364", heads: [[905, 360, "u"]], label: d.links.usb, lx: 732, ly: 453, delay: 0.75 },
 ];
 
 function Box({ x, y, w = 190, h = 110, title, line }: { x: number; y: number; w?: number; h?: number; title: string; line: string }) {
@@ -47,10 +46,10 @@ function Diagram({ shown }: { shown: boolean }) {
   const fade = (delay: number): React.CSSProperties => ({ opacity: shown ? 1 : 0, transition: `opacity 0.6s ${EASE} ${delay}s` });
   return (
     <svg
-      viewBox="0 0 1000 520"
+      viewBox="0 0 1000 380"
       className="hidden w-full md:block"
       role="img"
-      aria-label="Power path. The 4S pack at 14.8 volts goes through the BMS and a 5 amp fuse. From there it supplies the two SimpleFOC Mini motor drivers, which drive the pan and tilt gimbal motors, and a buck converter that feeds the Teensy 4.1 through a diode. The laptop's USB also powers the Teensy through a diode, so the pack can't back-feed the laptop."
+      aria-label="Power path. The 4S pack at 14.8 volts goes through the BMS and a 5 amp fuse. From there it supplies the two SimpleFOC Mini motor drivers, which drive the pan and tilt gimbal motors, and a buck converter that feeds the Teensy 4.1 through a diode."
     >
       <Box x={0} y={180} {...d.pack} />
       <Box x={250} y={180} {...d.protect} />
@@ -58,7 +57,6 @@ function Diagram({ shown }: { shown: boolean }) {
       <Box x={810} y={30} {...d.motors} />
       <Box x={510} y={250} w={210} {...d.buck} />
       <Box x={810} y={250} {...d.teensy} />
-      <Box x={510} y={410} w={210} {...d.laptop} />
       {LINKS.map((l) => (
         <g key={l.d} style={fade(l.delay)}>
           <path d={l.d} fill="none" className="stroke-cream-dim" strokeWidth={1.5} />
@@ -115,11 +113,7 @@ function MobileDiagram() {
         </p>
       </Card>
       <div className="h-3" />
-      <Card {...d.teensy}>
-        <p className="type-label mt-3 text-cream-dim">
-          ← {d.laptop.title} · {d.links.usb}
-        </p>
-      </Card>
+      <Card {...d.teensy} />
     </div>
   );
 }

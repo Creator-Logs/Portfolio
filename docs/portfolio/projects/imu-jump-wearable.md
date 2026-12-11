@@ -149,7 +149,8 @@ Use these exactly; anything else needs Ansh's confirmation.
 ### 3 · Power ☑ (built 2026-12-10)
 - Dark section. Camera rig battery pack only: one row of four tiles (exploded, assembled, cutaway renders on
   studio tiles + the shop photo), then a power-path diagram (4S pack → BMS +
-  5 A fuse → 2× SimpleFOC Mini → pan / tilt motors, and → buck → diode → Teensy 4.1; laptop USB → diode → Teensy),
+  5 A fuse → 2× SimpleFOC Mini → pan / tilt motors, and → buck converter → diode → Teensy 4.1; laptop removed
+  from the diagram by Ansh, 2026-12-10),
   then three cards: Cells, Protection, Battery life.
 - **3b (wearable battery) dropped** (Ansh, 2026-12-10): §2 already covers the 400 mAh cell, XIAO charging and 8 h.
 - STEP 0 questions:
