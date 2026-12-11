@@ -12,38 +12,69 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const up = (t: string) => t.toUpperCase();
 
-// Arrow paths in the 1200 × 560 viewBox, with draw delays (s) and arrowheads (tip + direction).
+// Layout in the 1200 × 690 viewBox. The laptop photo is 748 × 582; its screen's safe area (inside the bezel and the
+// slight perspective) spans x 6.4-69% and y 5.7-54.1% of it, i.e. x 442-949, y 86-391 here: the tracking, sync and
+// metrics blocks sit inside that.
+const LAP = { x: 390, y: 50, w: 810, h: 630 };
+const GRADE = "brightness(0.8) sepia(0.12)"; // DESIGN §7: photos get a slightly warm grade; the bare silver glared
+
+// Arrow paths with draw delays (s) and arrowheads (tip + direction).
 const FLOWS = [
-  { d: "M300 170 H536", delay: 0 }, // rig → tracking (video)
-  { d: "M300 450 H536", delay: 0.15 }, // wearable → sync (BLE)
-  { d: "M504 170 V340 H536", delay: 0.45 }, // video branch → sync
-  { d: "M820 410 H896", delay: 0.9 }, // sync → metrics
+  { d: "M280 115 H444", delay: 0 }, // rig → tracking (video)
+  { d: "M280 365 H444", delay: 0.15 }, // wearable → sync (BLE)
+  { d: "M436 115 V300 H444", delay: 0.45 }, // video branch → sync
+  { d: "M688 300 H700", delay: 0.9 }, // sync → metrics
 ];
 const HEADS: { x: number; y: number; dir: "r" | "d"; delay: number }[] = [
-  { x: 540, y: 170, dir: "r", delay: 0.5 },
-  { x: 540, y: 450, dir: "r", delay: 0.65 },
-  { x: 540, y: 340, dir: "r", delay: 0.95 },
-  { x: 900, y: 410, dir: "r", delay: 1.3 },
-  { x: 150, y: 100, dir: "d", delay: 1.9 },
+  { x: 448, y: 115, dir: "r", delay: 0.45 },
+  { x: 448, y: 365, dir: "r", delay: 0.6 },
+  { x: 448, y: 300, dir: "r", delay: 0.95 },
+  { x: 704, y: 300, dir: "r", delay: 1.1 },
+  { x: 140, y: 40, dir: "d", delay: 1.9 },
 ];
-const RETURN = { d: "M680 110 V24 H150 V96", delay: 1.15 }; // tracking → rig (setpoints), dashed
+const RETURN = { d: "M568 92 V22 H140 V32", delay: 1.15 }; // tracking → rig (setpoints), dashed
 
 function head(x: number, y: number, dir: "r" | "d") {
   return dir === "r" ? `${x},${y} ${x - 9},${y - 5} ${x - 9},${y + 5}` : `${x},${y} ${x - 5},${y - 9} ${x + 5},${y - 9}`;
 }
 
-function Box({ x, y, w, h, title, line, spec }: { x: number; y: number; w: number; h: number; title: string; line: string; spec?: string }) {
+type Img = { src: string; w: number; h: number };
+
+// A device: its render on a light studio tile (DESIGN §2 studio-warm, the colour the renders are lit on), text below.
+function Device({ x, y, w, h, title, line, spec, img }: { x: number; y: number; w: number; h: number; title: string; line: string; spec: string; img: Img }) {
+  const pad = 12;
+  const ih = h - pad * 2;
+  const iw = (ih * img.w) / img.h;
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={12} className="fill-ink-2 stroke-brown" strokeWidth={1} />
-      <text x={x + 22} y={y + 42} className="fill-cream font-display" fontSize={24} fontWeight={800}>
+      <rect x={x} y={y} width={w} height={h} rx={12} className="fill-studio-warm" />
+      <image href={img.src} x={x + (w - iw) / 2} y={y + pad} width={iw} height={ih} />
+      <text x={x} y={y + h + 32} className="fill-cream font-display" fontSize={24} fontWeight={800}>
         {up(title)}
       </text>
-      <text x={x + 22} y={y + 68} className="fill-cream-dim font-sans" fontSize={15}>
+      <text x={x} y={y + h + 56} className="fill-cream-dim font-sans" fontSize={15}>
+        {line}
+      </text>
+      <text x={x} y={y + h + 78} className="fill-grey-brown font-mono" fontSize={12} letterSpacing="0.04em">
+        {up(spec)}
+      </text>
+    </g>
+  );
+}
+
+// A block on the laptop screen: same card as elsewhere, compact type (the screen is small).
+function ScreenBox({ x, y, w, h, title, line, spec }: { x: number; y: number; w: number; h: number; title: string; line: string; spec?: string }) {
+  return (
+    <g>
+      <rect x={x} y={y} width={w} height={h} rx={8} className="fill-ink-2 stroke-brown" strokeWidth={1} />
+      <text x={x + 16} y={y + 32} className="fill-cream font-display" fontSize={19} fontWeight={800}>
+        {up(title)}
+      </text>
+      <text x={x + 16} y={y + 52} className="fill-cream-dim font-sans" fontSize={12.5}>
         {line}
       </text>
       {spec && (
-        <text x={x + 22} y={y + h - 22} className="fill-grey-brown font-mono" fontSize={12} letterSpacing="0.04em">
+        <text x={x + 16} y={y + h - 14} className="fill-grey-brown font-mono" fontSize={10.5} letterSpacing="0.04em">
           {up(spec)}
         </text>
       )}
@@ -52,6 +83,7 @@ function Box({ x, y, w, h, title, line, spec }: { x: number; y: number; w: numbe
 }
 
 function Rows({ x, y, w, rows, gap, big }: { x: number; y: number; w: number; rows: string[]; gap: number; big?: boolean }) {
+  const t = big ? gap * 0.66 : 20; // text baseline below each rule
   return (
     <g>
       {rows.map((r, i) => (
@@ -59,15 +91,15 @@ function Rows({ x, y, w, rows, gap, big }: { x: number; y: number; w: number; ro
           <line x1={x} x2={x + w} y1={y + i * gap} y2={y + i * gap} className="stroke-grey-brown" strokeDasharray="1 3" />
           {big ? (
             <>
-              <text x={x} y={y + i * gap + 34} className="fill-cream font-display" fontSize={21} fontWeight={700}>
+              <text x={x} y={y + i * gap + t} className="fill-cream font-display" fontSize={16} fontWeight={700}>
                 {up(r)}
               </text>
-              <text x={x + w} y={y + i * gap + 33} textAnchor="end" className="fill-grey-brown font-mono" fontSize={12}>
+              <text x={x + w} y={y + i * gap + t} textAnchor="end" className="fill-grey-brown font-mono" fontSize={10.5}>
                 {String(i + 1).padStart(2, "0")}
               </text>
             </>
           ) : (
-            <text x={x} y={y + i * gap + 22} className="fill-cream-dim font-mono" fontSize={12} letterSpacing="0.04em">
+            <text x={x} y={y + i * gap + t} className="fill-cream-dim font-mono" fontSize={10.5} letterSpacing="0.04em">
               {up(r)}
             </text>
           )}
@@ -93,45 +125,55 @@ function Desktop({ drawn }: { drawn: boolean }) {
   });
   const fade = (delay: number): React.CSSProperties => ({ opacity: drawn ? 1 : 0, transition: `opacity 0.3s ease ${delay}s` });
 
+  const line = (d: string, style: React.CSSProperties, extra?: React.SVGProps<SVGPathElement>) => (
+    <g key={d}>
+      {/* ink underlay so the line still reads where it crosses the laptop's silver bezel */}
+      <path d={d} pathLength={1} strokeDasharray="1 1" fill="none" className="stroke-ink" strokeWidth={4.5} style={style} {...extra} />
+      <path d={d} pathLength={1} strokeDasharray="1 1" fill="none" className="stroke-cream-dim" strokeWidth={1.5} style={style} {...extra} />
+    </g>
+  );
+
   return (
     <svg
-      viewBox="0 0 1200 560"
+      viewBox="0 0 1200 690"
       className="hidden w-full md:block"
       role="img"
       aria-label={`System diagram. The camera rig sends video over USB to the laptop, where subject tracking sends setpoints back to the rig over USB serial. The IMU wearable streams over BLE at 400 Hz. On the laptop, sync puts video and IMU on one timeline, then the IMU metrics are computed: ${s.metrics.items.join(", ")}.`}
     >
       <defs>
-        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="560">
-          <path d={RETURN.d} pathLength={1} strokeDasharray="1 1" fill="none" stroke="white" strokeWidth={6} style={stroke(RETURN.delay)} />
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="690">
+          <path d={RETURN.d} pathLength={1} strokeDasharray="1 1" fill="none" stroke="white" strokeWidth={8} style={stroke(RETURN.delay)} />
         </mask>
       </defs>
 
       {/* inputs */}
-      <Box x={0} y={100} w={300} h={140} {...s.rig} />
-      <Box x={0} y={380} w={300} h={140} {...s.wearable} />
+      <Device x={0} y={40} w={280} h={150} {...s.rig} />
+      <Device x={0} y={290} w={280} h={150} {...s.wearable} />
 
-      {/* laptop */}
-      <rect x={470} y={70} width={730} height={480} rx={16} fill="none" className="stroke-grey-brown" strokeDasharray="1 4" strokeLinecap="round" />
-      <Label x={494} y={100}>Laptop</Label>
-      <Box x={540} y={110} w={280} h={130} title={s.tracking.title} line={s.tracking.line} spec={s.tracking.spec} />
-      <Box x={540} y={300} w={280} h={220} title={s.sync.title} line={s.sync.line} />
-      <Rows x={562} y={392} w={236} rows={s.sync.steps} gap={36} />
-      <Box x={900} y={120} w={276} h={400} title={s.metrics.title} line={s.metrics.line} />
-      <Rows x={922} y={214} w={232} rows={s.metrics.items} gap={58} big />
+      {/* laptop, with the processing on its screen */}
+      <image href={s.laptop.src} x={LAP.x} y={LAP.y} width={LAP.w} height={LAP.h} style={{ filter: GRADE }} />
+      <ScreenBox x={448} y={92} w={240} h={100} {...s.tracking} />
+      <ScreenBox x={448} y={206} w={240} h={180} title={s.sync.title} line={s.sync.line} />
+      <Rows x={464} y={274} w={208} rows={s.sync.steps} gap={34} />
+      <ScreenBox x={704} y={92} w={240} h={294} title={s.metrics.title} line={s.metrics.line} />
+      <Rows x={720} y={160} w={208} rows={s.metrics.items} gap={44} big />
 
       {/* links */}
-      <Label x={316} y={156}>{s.links.video}</Label>
+      {s.links.video.map((row, i) => (
+        <Label key={row} x={292} y={86 + i * 16}>{row}</Label>
+      ))}
       {s.links.imu.map((row, i) => (
-        <Label key={row} x={316} y={418 + i * 18}>{row}</Label>
+        <Label key={row} x={292} y={336 + i * 16}>{row}</Label>
       ))}
-      <Label x={170} y={50}>{s.links.setpoints}</Label>
-      {FLOWS.map((f) => (
-        <path key={f.d} d={f.d} pathLength={1} strokeDasharray="1 1" fill="none" className="stroke-cream-dim" strokeWidth={1.5} style={stroke(f.delay)} />
-      ))}
-      <path d={RETURN.d} mask={`url(#${mask})`} fill="none" className="stroke-cream-dim" strokeWidth={1.5} strokeDasharray="5 6" />
-      <circle cx={504} cy={170} r={3.5} className="fill-cream-dim" style={fade(0.35)} />
+      <Label x={160} y={14}>{s.links.setpoints}</Label>
+      {FLOWS.map((f) => line(f.d, stroke(f.delay)))}
+      <g mask={`url(#${mask})`}>
+        <path d={RETURN.d} fill="none" className="stroke-ink" strokeWidth={4.5} />
+        <path d={RETURN.d} fill="none" className="stroke-cream-dim" strokeWidth={1.5} strokeDasharray="5 6" />
+      </g>
+      <circle cx={436} cy={115} r={3.5} className="fill-cream-dim" style={fade(0.35)} />
       {HEADS.map((h) => (
-        <polygon key={`${h.x}-${h.y}`} points={head(h.x, h.y, h.dir)} className="fill-cream-dim" style={fade(h.delay)} />
+        <polygon key={`${h.x}-${h.y}`} points={head(h.x, h.y, h.dir)} className="fill-cream-dim stroke-ink" strokeWidth={1} style={fade(h.delay)} />
       ))}
     </svg>
   );
@@ -144,6 +186,20 @@ function Card({ title, line, spec, children }: { title: string; line: string; sp
       <p className="type-body2 mt-1 text-cream-dim">{line}</p>
       {children}
       {spec && <p className="type-label mt-3 text-grey-brown">{spec}</p>}
+    </div>
+  );
+}
+
+function DeviceCard({ title, line, spec, img }: { title: string; line: string; spec: string; img: Img }) {
+  return (
+    <div>
+      <div className="flex h-44 items-center justify-center rounded-xl bg-studio-warm p-3">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small cut-out on a tile, sized by the tile */}
+        <img src={img.src} width={img.w} height={img.h} alt="" className="h-full w-auto" loading="lazy" />
+      </div>
+      <p className="type-h4 mt-4">{title}</p>
+      <p className="type-body2 mt-1 text-cream-dim">{line}</p>
+      <p className="type-label mt-2 text-grey-brown">{spec}</p>
     </div>
   );
 }
@@ -166,13 +222,15 @@ function Link({ rows }: { rows: string[] }) {
 function Mobile() {
   return (
     <div className="md:hidden">
-      <div className="grid gap-3">
-        <Card {...s.rig} />
-        <Card {...s.wearable} />
+      <div className="grid gap-8">
+        <DeviceCard {...s.rig} />
+        <DeviceCard {...s.wearable} />
       </div>
-      <Link rows={[`Rig: ${s.links.video}`, `Wearable: ${s.links.imu.join(" · ")}`]} />
+      <Link rows={[`Rig: ${s.links.video.join(" · ")}`, `Wearable: ${s.links.imu.join(" · ")}`]} />
       <div className="rounded-2xl border border-dotted border-grey-brown p-3">
-        <p className="type-label px-2 pt-1 pb-3 text-grey-brown">Laptop</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- small photo, sized by its box */}
+        <img src={s.laptop.src} width={s.laptop.w} height={s.laptop.h} alt="Laptop" className="mx-auto h-28 w-auto" style={{ filter: GRADE }} loading="lazy" />
+        <p className="type-label px-2 pt-3 pb-3 text-grey-brown">On the laptop</p>
         <Card {...s.tracking}>
           <p className="type-label mt-3 text-cream-dim">↺ Back to the rig: {s.links.setpoints}</p>
         </Card>

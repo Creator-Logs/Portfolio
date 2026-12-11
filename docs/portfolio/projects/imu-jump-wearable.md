@@ -108,6 +108,12 @@ Use these exactly; anything else needs Ansh's confirmation.
 - Built: `components/imu/SystemDiagram.tsx` (desktop SVG whose arrows draw in once; mobile stacked HTML cards),
   copy in `content/imu-wearable.ts`. Sync block lists: wearable clock → laptop clock, 20 ms IMU offset (tap test),
   video shift measured from jumps.
+- Visual pass (Ansh, 2026-12-10): rig and wearable are real images (cut from `landing/renders/jump-load.webp`; the closed
+  black box is the wearable) on light tiles; the laptop is a photo with tracking / sync / metrics on its screen.
+  Ansh's pngtree MacBook link blocks scripted downloads, so the photo is Wikimedia Commons "MacBook Pro transparency.png"
+  (CC BY 2.0, derived from a photo by Jarkko Laine). Ansh: **no credit line on or next to the image**; attribution
+  is kept in `content/imu-wearable.ts`. CC BY expects a credit somewhere reasonable (e.g. a site credits line), so
+  revisit before launch or swap for an image that needs none.
 
 ### 2 · The board ☐
 - Schematic, PCB layout, assembled board (images from the deck or KiCad exports).
