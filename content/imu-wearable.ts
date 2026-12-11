@@ -21,5 +21,7 @@ export const system = {
     title: "Metrics",
     items: ["Jump count", "Jump height", "Flight time", "Jump type", "Landing impact"],
   },
-  links: { video: "Video", imu: "Motion data", aim: "Aims the camera" },
+  // Link labels name the connection (Ansh, 2026-12-10). The camera is a USB webcam, so its line says "USB";
+  // USB serial is the rig's command link, on the "aims the camera" line. Lines are split to fit before the laptop.
+  links: { video: ["USB"], imu: ["Bluetooth", "Low Energy"], aim: "Aims the camera · USB serial" },
 };

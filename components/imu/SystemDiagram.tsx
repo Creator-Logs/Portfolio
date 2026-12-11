@@ -133,8 +133,12 @@ function Desktop({ drawn }: { drawn: boolean }) {
         </g>
       ))}
 
-      <Label x={280} y={123}>{s.links.video}</Label>
-      <Label x={280} y={383}>{s.links.imu}</Label>
+      {s.links.video.map((row, i, all) => (
+        <Label key={row} x={280} y={123 - (all.length - 1 - i) * 17}>{row}</Label>
+      ))}
+      {s.links.imu.map((row, i, all) => (
+        <Label key={row} x={280} y={383 - (all.length - 1 - i) * 17}>{row}</Label>
+      ))}
       <Label x={150} y={32}>{s.links.aim}</Label>
       {FLOWS.map((f) => (
         <path key={f.d} d={f.d} pathLength={1} strokeDasharray="1 1" fill="none" className="stroke-cream-dim" strokeWidth={1.5} style={stroke(f.delay)} />
@@ -187,7 +191,7 @@ function Mobile() {
         <DeviceCard {...s.rig} />
         <DeviceCard {...s.wearable} />
       </div>
-      <Arrow>{`${s.links.video} + ${s.links.imu}`}</Arrow>
+      <Arrow>{`${s.links.video.join(" ")} + ${s.links.imu.join(" ")}`}</Arrow>
       <div className="rounded-2xl border border-grey-brown p-3">
         <p className="type-h4 px-2 pt-2">{s.laptop.title}</p>
         <p className="type-body2 px-2 pb-4 text-cream-dim">{s.laptop.line}</p>
