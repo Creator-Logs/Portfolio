@@ -194,8 +194,11 @@ export const rigCad = {
 // LOAO (2026-12-11, volatyc flight.py, script kept in the portfolio docs): thresholds grid-searched on the other 3
 // athletes' 30 hand-marked jumps + 23 no-jump windows (false flights <= 15%), chosen setting scored on the held-out
 // athlete's 23 jumps: 23/23 found, 21/23 within 30 ms, median flight-time error 9.5 ms (p90 26 ms), median height
-// error 1.78 cm (0.70 in). The jump shown: Ansh, session 20260318-195138 at 274.62 s; detector T = 0.701 s,
-// h = 0.603 m (take-off 12 ms after the hand mark, landing 2 ms after). Trace + events from flight.py in
+// error 1.78 cm (0.70 in). The jump shown (Ansh, 2026-12-11: "the latest session in November", not his latest
+// session, whose video is broken): session 20261129-171115 (gym, Osmo on the tracking rig, current wearable), the
+// last jump at 27.93 s. flight.py on its standard window: T = 0.714 s, h = 0.625 m; landing 14 g, push 9.1 g.
+// The session's video has an uneven frame rate (~21 fps saved as 30), so the clip is re-timed frame by frame from
+// each frame's exposure time (read_session) to stay in sync with the IMU. Trace + events in
 // /project_media/athletic-load-management/jump-trace.json.
 export const jump = {
   intro: "One of my jumps, as the sensor on my lower back sees it. It plays on its own; drag the slider to look at any moment.",
@@ -217,7 +220,7 @@ export const jump = {
       { label: "Jumps found", value: "23 / 23" },
       { label: "Within 30 ms", value: "21 / 23 flight times" },
       { label: "Flight time", value: "9.5\u00a0ms median error" },
-      { label: "Height", value: "1.8\u00a0cm median error" },
+      { label: "Height", value: "0.70\u00a0in median error" }, // 1.78 cm; inches per Ansh, 2026-12-11
     ],
   },
 };

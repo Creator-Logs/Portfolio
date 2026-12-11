@@ -214,6 +214,13 @@ below keep their original plan numbers.
   speed while idle and on screen; any touch hands control to the visitor, resumes after 6 s idle. Units stay in g
   (Ansh: no "× body weight"). Fits one laptop screen (1470×755). The "under the hood" cards (straightening the signal,
   detection rules) were removed by Ansh: only the evaluation metrics follow. Reduced motion: no self-play, parked mid-air.
+- **Jump shown, swapped 2026-12-11** (Ansh: use the latest session in November, not his latest session): session
+  20261129-171115 (gym, tracking rig, current wearable), last jump at 27.93 s: T = 0.714 s, h = 24.6 in (flight.py on its
+  standard window; a 4 s window cuts the landing off and gives a wrong 0.22 s). Its video has an uneven frame rate, so
+  `jump-clip.mp4` is re-timed frame by frame from the session's frame times. The latest session (20261204-112913)
+  has an unfinalized video (no moov atom); 20261204-034857's jump shows someone else plus a bystander: not used.
+- **Jump height is reported in inches** (Ansh, 2026-12-11): readout 24.6 in, equation h = g·T²/8 = 386 in/s² ×
+  (0.714 s)² / 8 = 24.6 in, results row "0.70 in median error".
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
 - STEP 0 questions:
   - [x] Which numbers? Answer (Ansh, 2026-12-11): repo numbers only, never the resume's; run a leave-one-athlete-out

@@ -29,7 +29,7 @@ type Trace = {
 const RATE = 0.5;
 const IDLE_MS = 6000;
 const GMIN = -5;
-const GMAX = 8;
+const GMAX = 10;
 const up = (s: string) => s.toUpperCase();
 
 function useTrace() {
@@ -113,6 +113,16 @@ function Chart({ tr, now, W, H }: { tr: Trace; now: number; W: number; H: number
         <line key={g} x1={0} x2={W} y1={y(g)} y2={y(g)} className="stroke-grey-brown" strokeDasharray="4 5" opacity={0.6} />
       ))}
       <path d={path} fill="none" className="stroke-cream" strokeWidth={2.25} strokeLinejoin="round" />
+      {/* peaks above the chart's range: the line is clipped, so label the real value */}
+      {(() => {
+        let k = 0;
+        tr.vert.forEach((g, i) => (g > tr.vert[k] ? (k = i) : 0));
+        return tr.vert[k] > GMAX ? (
+          <text x={x(tr.t[k]) + 6} y={y(GMAX) + fs} className="fill-cream font-mono" fontSize={fs}>
+            {`↑ ${tr.vert[k].toFixed(0)} g`}
+          </text>
+        ) : null;
+      })()}
       {/* reference labels over the trace, with a ground-coloured halo so they stay readable */}
       <g className="fill-grey-brown stroke-ink font-mono" fontSize={fs} strokeWidth={4} paintOrder="stroke" strokeLinejoin="round">
         <text x={6} y={y(1) - 5}>1 g · standing</text>
@@ -132,8 +142,8 @@ function Filmstrip({ tr, now }: { tr: Trace; now: number }) {
       {Array.from({ length: n }, (_, i) => (
         <div
           key={i}
-          className={`aspect-[3/4] bg-no-repeat md:aspect-[16/10] transition-opacity duration-200 ${i === cur ? "opacity-100" : "opacity-45"}`}
-          style={{ backgroundImage: `url(${j.strip.src})`, backgroundSize: `${n * 100}% auto`, backgroundPosition: `${(i / (n - 1)) * 100}% 45%` }}
+          className={`aspect-[3/4] bg-no-repeat md:aspect-square transition-opacity duration-200 ${i === cur ? "opacity-100" : "opacity-45"}`}
+          style={{ backgroundImage: `url(${j.strip.src})`, backgroundSize: `${n * 100}% auto`, backgroundPosition: `${(i / (n - 1)) * 100}% 35%` }}
         />
       ))}
     </div>
@@ -221,7 +231,8 @@ export function JumpSection() {
   const e = tr?.events;
   const air = e ? Math.max(0, Math.min(now, e.landing) - e.takeoff) : 0;
   const landed = e ? now >= e.landing : false;
-  const cm = tr ? Math.round(tr.height_m * 100) : 0;
+  // Jump height in inches (Ansh, 2026-12-11); one decimal so the equation's numbers add up. g = 386.09 in/s².
+  const inches = tr ? (tr.height_m / 0.0254).toFixed(1) : "0";
   const T = tr ? tr.flight_s : 0;
   const snaps = tr ? snapTimes(tr) : {};
   const pct = (t: number) => (tr ? `${(t / tr.duration) * 100}%` : "0%");
@@ -236,7 +247,7 @@ export function JumpSection() {
       <div ref={box} className="mt-12 md:mt-16">
         {/* Video + live readouts */}
         <div className="grid gap-6 md:grid-cols-16 md:gap-x-6">
-          <div className="relative md:col-span-7">
+          <div className="relative md:col-span-6">
             <video
               ref={video}
               className="aspect-video w-full rounded-xl bg-ink-2 object-cover"
@@ -245,7 +256,7 @@ export function JumpSection() {
               loop
               playsInline
               preload="auto"
-              aria-label="Ansh doing an approach jump in a garage, at half speed"
+              aria-label="Ansh doing an approach jump in a gym, filmed by the tracking camera rig, at half speed"
             >
               <source src={j.video.mp4} type="video/mp4" />
               <source src={j.video.webm} type="video/webm" />
@@ -253,14 +264,14 @@ export function JumpSection() {
             <span className="type-label absolute left-3 top-3 rounded-full bg-cream px-3 py-1.5 text-ink">{phase}</span>
           </div>
 
-          <dl className="grid grid-cols-2 content-center gap-x-6 md:col-span-9">
+          <dl className="grid grid-cols-2 content-center gap-x-6 md:col-span-10">
             <div className="rule-dotted py-3 md:py-4">
               <dt className="type-label text-grey-brown">Phase</dt>
               <dd className="type-h3 mt-1 normal-case">{phase}</dd>
             </div>
             <div className="rule-dotted py-3 md:py-4">
               <dt className="type-label text-grey-brown">Vertical acceleration</dt>
-              <dd className="type-h3 mt-1 normal-case tabular-nums">{tr ? `${valueAt(tr, now).toFixed(1)} g` : "–"}</dd>
+              <dd className="type-h3 mt-1 normal-case tabular-nums">{tr ? `${(Math.abs(valueAt(tr, now)) < 0.05 ? 0 : valueAt(tr, now)).toFixed(1)} g` : "–"}</dd>
             </div>
             <div className="rule-dotted py-3 md:py-4">
               <dt className="type-label text-grey-brown">Air time</dt>
@@ -268,11 +279,11 @@ export function JumpSection() {
             </div>
             <div className="rule-dotted py-3 md:py-4">
               <dt className="type-label text-grey-brown">Jump height</dt>
-              <dd className="type-h3 mt-1 normal-case">{landed ? `${cm} cm` : "–"}</dd>
+              <dd className="type-h3 mt-1 normal-case">{landed ? `${inches} in` : "–"}</dd>
             </div>
             <p className={`type-body2 col-span-2 pt-3 text-cream-dim transition-opacity duration-300 ${landed ? "opacity-100" : "opacity-0 max-md:hidden"}`}>
               <span className="type-body1 font-mono text-cream">
-                h = g·T² / 8 = 9.81 m/s² × ({T.toFixed(2)} s)² / 8 = {cm} cm
+                h = g·T² / 8 = 386 in/s² × ({T.toFixed(3)} s)² / 8 = {inches} in
               </span>
             </p>
           </dl>
@@ -286,7 +297,7 @@ export function JumpSection() {
               <div className="pointer-events-none absolute inset-y-0 w-px bg-cream" style={{ left: pct(now) }} />
             </div>
             <div className="mt-1">
-              <Chart tr={tr} now={now} W={narrow ? 560 : 1200} H={narrow ? 220 : 136} />
+              <Chart tr={tr} now={now} W={narrow ? 560 : 1200} H={narrow ? 220 : 124} />
             </div>
             <div className="relative mt-2 h-8">
               <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-brown" />
