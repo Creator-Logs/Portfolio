@@ -65,7 +65,7 @@ Use these exactly; anything else needs Ansh's confirmation.
 
 ## Page rules
 
-- Section index stuck to the left edge (desktop), anchors per section, **number keys 1-7 jump to sections**.
+- Anchors per section (`id`). ~~Section index + number keys~~: built, then removed by Ansh on 2026-12-10. Don't re-add.
 - Photos, CAD, SVG diagrams first. Max ~2 short lines of body text per block.
 - Plain hyphens, **no em dashes**, no hype words. First person only for parts Ansh personally did (team of 3:
   Ansh Gupta, Enoch Sun, Jackson Slamowitz; ask in the hero session what Ansh owned).
@@ -103,7 +103,7 @@ Use these exactly; anything else needs Ansh's confirmation.
         show it. Dashed arrow from Subject tracking (YOLOX + BoT-SORT + RTMPose) back to the rig, "tracking setpoints ·
         USB serial".
   - [x] Camera link? Answer: the Osmo is connected to the laptop over USB as a webcam (for now).
-  - [x] Section index + number keys: built in this session (`components/project/SectionIndex.tsx`; 0 = top).
+  - [x] Section index + number keys: built, then removed by Ansh (2026-12-10).
   - [x] Placeholder title until §0: "IMU Wearable + Tracking Camera Rig" is OK.
 - Built: `components/imu/SystemDiagram.tsx`, copy in `content/imu-wearable.ts`. After Ansh's review (2026-12-10):
   **flow only, no part numbers / specs / protocol details** in this diagram (those belong in later sections).
@@ -180,7 +180,6 @@ Use these exactly; anything else needs Ansh's confirmation.
 
 ## Done when
 - [ ] All 8 sections (0-7) built and ticked above, answers recorded
-- [ ] Section index + number-key jumps work
 - [ ] Every number traces to the Facts list or an answer here
 - [ ] Desktop + mobile + reduced-motion checked, `npm run build` passes
 - [ ] README status table updated

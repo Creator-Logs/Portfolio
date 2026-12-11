@@ -3,10 +3,8 @@
 import type { Metadata } from "next";
 import { SystemDiagram } from "@/components/imu/SystemDiagram";
 import { NextProject } from "@/components/project/NextProject";
-import { SectionIndex } from "@/components/project/SectionIndex";
 import { ChapterHeader } from "@/components/ui/ChapterHeader";
 import { SpecLine } from "@/components/ui/SpecLine";
-import { sections } from "@/content/imu-wearable";
 
 export const metadata: Metadata = {
   title: "IMU Wearable + Tracking Camera Rig · Ansh Gupta",
@@ -17,7 +15,6 @@ export const metadata: Metadata = {
 export default function ImuWearablePage() {
   return (
     <main>
-      <SectionIndex items={sections} />
       {/* PLACEHOLDER until §0 Hero is built (working title approved by Ansh 2026-12-10). */}
       <section id="intro" className="px-page flex min-h-[70svh] flex-col justify-end gap-6 pt-32 pb-12">
         <ChapterHeader number="03" eyebrow="Project" lines={["IMU Wearable +", "Tracking Camera Rig"]} as="h1" />
