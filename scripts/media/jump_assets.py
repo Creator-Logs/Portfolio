@@ -9,7 +9,7 @@ off and give a wrong flight). Writes into public/project_media/athletic-load-man
                          unevenly, so playing them as-is drifts out of sync with the IMU.
   jump-poster.webp       mid-flight frame
   jump-strip.webp        9 frames at (i + 0.5) × 0.3 s, cropped around the athlete (the rig keeps them centred)
-  jump-trace.json        vertical acceleration (+ body axes) at 200 Hz on the clip's clock, flight.py's events
+  jump-trace.json        vertical acceleration at 200 Hz on the clip's clock, flight.py's events
 Needs ffmpeg on PATH and sharp (node) for the webp encodes.
 """
 import json
@@ -89,12 +89,11 @@ r = lambda a: [round(float(x), 3) for x in a[::2]]  # noqa: E731
 out = {
     "t0": T0, "duration": DUR, "session": SESSION,
     "t": [round(float(x - T0), 4) for x in tt[::2]],
-    "ax": r(lp(im["ax"][s:e] / G)), "ay": r(lp(im["ay"][s:e] / G)), "az": r(upg), "vert": r(vert),
+    "vert": r(vert),
     "events": {"push_start": round(float(tt[c]) - F.PUSH_S - T0, 4), "cross": round(float(tt[c]) - T0, 4),
                "takeoff": round(f.t_takeoff - T0, 4), "landing": round(f.t_landing - T0, 4), "land_peak": round(float(tt[lpk]) - T0, 4)},
     "flight_s": round(f.flight_s, 3), "height_m": round(f.height_m, 3),
-    "peaks": {"push_g": round(float(vert[(tt >= tt[c] - 0.3) & (tt < f.t_takeoff)].max()), 1), "landing_g": round(float(vert[lpk]), 1)},
 }
 (OUT / "jump-trace.json").write_text(json.dumps(out, separators=(",", ":")))
 shutil.rmtree(work, ignore_errors=True)
-print("events", out["events"], "peaks", out["peaks"])
+print("events", out["events"])

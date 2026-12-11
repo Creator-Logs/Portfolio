@@ -17,9 +17,6 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 type Trace = {
   duration: number;
   t: number[];
-  ax: number[];
-  ay: number[];
-  az: number[];
   vert: number[];
   events: { push_start: number; cross: number; takeoff: number; landing: number; land_peak: number };
   flight_s: number;

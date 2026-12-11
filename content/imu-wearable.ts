@@ -206,7 +206,7 @@ export const jump = {
     poster: "/project_media/athletic-load-management/jump-poster.webp",
   },
   trace: "/project_media/athletic-load-management/jump-trace.json",
-  // Timeline layout (Ansh, 2026-12-11, after the scroll story): video + live readouts, then one shared timeline
+  // Timeline layout (Ansh, 2026-12-11): video + live readouts, then one shared timeline
   // (filmstrip, phase-banded vertical acceleration, slider with snap points). Plays itself while idle. Units stay in
   // g (Ansh: no "× body weight"). No technical cards underneath (removed by Ansh); only the results.
   strip: { src: "/project_media/athletic-load-management/jump-strip.webp", n: 9 }, // 9 frames at (i + 0.5) × 0.3 s
