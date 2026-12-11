@@ -94,7 +94,8 @@ Use these exactly; anything else needs Ansh's confirmation.
   - [x] Period? Answer: Jan 2026 – Present.
   - [x] Landing card: updated to match (subtitle = the hero sentence, period, tools, spec line
         "Custom PCB · Bluetooth LE · AI camera rig"; the old "500 Hz · 1D CNN · 2.5 cm" is gone).
-- Ansh (2026-12-10, after review): no rule between title and subtitle, no period / role spec line in the hero.
+- Ansh (2026-12-10, after review): no rule between title and subtitle, no role line; all hero text in one group
+  (back link, eyebrow, title, subtitle, period, tool chips), vertically centred, nothing at the bottom but the scroll cue.
 - Built: `components/imu/ImuHero.tsx`, copy in `content/imu-wearable.ts` (`hero`) + `content/projects.ts`.
 
 ### 1 · System at a glance ☑ (built 2026-12-10)

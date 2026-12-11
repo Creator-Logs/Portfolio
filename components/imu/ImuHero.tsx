@@ -31,7 +31,8 @@ export function ImuHero() {
         />
       </div>
 
-      <div className="px-page relative z-10 flex flex-col gap-6 pt-20 pb-6 md:h-full md:justify-between md:pb-8 md:pt-24">
+      {/* All text in one group (Ansh, 2026-12-10): vertically centred on desktop, nothing parked at the bottom. */}
+      <div className="px-page relative z-10 pt-20 pb-6 md:flex md:h-full md:flex-col md:justify-center md:pt-16 md:pb-16">
         <div className="md:max-w-[34%]">
           <Link href="/#work" className="type-label text-grey-brown hover:text-cream">
             ← Work
@@ -42,17 +43,12 @@ export function ImuHero() {
           <h1 id="imu-title" className="type-h2 mt-3">
             {hero.title}
           </h1>
-          <p className="type-body1 mt-6 max-w-[30ch] text-cream-dim">{hero.subtitle}</p>
-        </div>
-
-        <div className="flex items-end justify-between gap-6">
-          <div>
-            <p className="type-label text-grey-brown">Tools used</p>
-            <ToolChips tools={project.tools} className="mt-2" />
-          </div>
-          <ScrollCue className="absolute bottom-8 left-1/2 -translate-x-1/2 max-md:hidden" />
+          <p className="type-body1 mt-5 max-w-[30ch] text-cream-dim">{hero.subtitle}</p>
+          <p className="type-label mt-8 text-grey-brown">{project.period}</p>
+          <ToolChips tools={project.tools} className="mt-3" />
         </div>
       </div>
+      <ScrollCue className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2 max-md:hidden" />
     </section>
   );
 }
