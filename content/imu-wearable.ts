@@ -151,12 +151,14 @@ export const power = {
     teensy: { title: "Teensy 4.1", line: "Controls the gimbal arm", img: rigImg("part-teensy", 560, 279) },
     links: { pack: "14.8 V", motor: "Motor supply", phases: "3-phase", logic: "Diode" },
   },
-  // Key facts as plain bullets above the power path (Ansh, 2026-12-10: no cards).
-  facts: [
-    "4 × 18650 cells in series (4S1P), 3000 mAh each",
-    "14.8 V nominal, 16.8 V full, 44.4 Wh",
-    "BMS with cell balancing, overvoltage, undervoltage and short-circuit protection",
-    "5 A blade fuse on the supply lead",
-    "10 h battery life (4 W while tracking)",
+  // Key facts as a spec table in the header (Ansh, 2026-12-10: no cards, no bullets).
+  specs: [
+    // Non-breaking spaces keep each number with its unit.
+    { label: "Cells", value: "4 × 18650, 4S1P, 3000\u00a0mAh" },
+    { label: "Voltage", value: "14.8\u00a0V nominal, 16.8\u00a0V full" },
+    { label: "Energy", value: "44.4\u00a0Wh" },
+    { label: "BMS", value: "Balancing, overvoltage, undervoltage, short circuit" },
+    { label: "Fuse", value: "5\u00a0A blade fuse" },
+    { label: "Battery life", value: "10\u00a0h (4\u00a0W while tracking)" },
   ],
 };

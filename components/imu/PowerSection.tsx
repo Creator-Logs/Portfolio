@@ -9,7 +9,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 // §3 Power (imu-jump-wearable.md): dark section. The rig's 4S pack: exploded / assembled / cutaway renders + shop
 // photo in one row, then the power path
 // (pack → BMS + fuse → motor drivers → motors, and → buck converter → Teensy),
-// then the key facts as bullets, then the power path. Same diagram language as §1 / §2; links fade in once on scroll-in.
+// then the power path. Key facts are a spec table in the header. Same diagram language as §1 / §2; links fade in once on scroll-in.
 
 const up = (t: string) => t.toUpperCase();
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
@@ -154,6 +154,15 @@ export function PowerSection() {
         <ChapterHeader number="03" eyebrow="Power" lines={["Custom battery pack.", "10 hours per charge."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
           <p className="type-body1 max-w-[40ch] text-cream-dim">{p.intro}</p>
+          {/* Spec table (DESIGN §5): mono label, value, dotted rule per row. */}
+          <dl className="mt-8">
+            {p.specs.map((r) => (
+              <div key={r.label} className="rule-dotted grid grid-cols-[8.5rem_1fr] gap-4 py-3 max-md:grid-cols-[6.5rem_1fr]">
+                <dt className="type-label pt-[0.2em] text-grey-brown">{r.label}</dt>
+                <dd className="type-body2 text-cream">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </div>
 
@@ -174,15 +183,6 @@ export function PowerSection() {
           <figcaption className="type-label mt-3 text-grey-brown">{p.photo.caption}</figcaption>
         </figure>
       </div>
-
-      <ul className="mt-14 max-w-[760px] md:mt-20">
-        {p.facts.map((f) => (
-          <li key={f} className="type-body1 flex gap-4 py-2 text-cream-dim">
-            <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-cream" />
-            {f}
-          </li>
-        ))}
-      </ul>
 
       <div ref={ref} className="mt-16 md:mt-24">
         <p className="rule-dotted type-label pt-4 text-grey-brown">Power path</p>
