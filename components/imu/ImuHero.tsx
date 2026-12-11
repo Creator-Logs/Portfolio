@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ScrollCue } from "@/components/ui/ScrollCue";
-import { SpecLine } from "@/components/ui/SpecLine";
 import { ToolChips } from "@/components/ui/ToolChips";
 import { getProject } from "@/content/projects";
 import { hero } from "@/content/imu-wearable";
@@ -43,14 +42,12 @@ export function ImuHero() {
           <h1 id="imu-title" className="type-h2 mt-3">
             {hero.title}
           </h1>
-          <span aria-hidden className="mt-6 block h-px w-16 bg-cream" />
           <p className="type-body1 mt-6 max-w-[30ch] text-cream-dim">{hero.subtitle}</p>
         </div>
 
         <div className="flex items-end justify-between gap-6">
           <div>
-            <SpecLine>{`${project.period} · ${hero.role}`}</SpecLine>
-            <p className="type-label mt-5 text-grey-brown">Tools used</p>
+            <p className="type-label text-grey-brown">Tools used</p>
             <ToolChips tools={project.tools} className="mt-2" />
           </div>
           <ScrollCue className="absolute bottom-8 left-1/2 -translate-x-1/2 max-md:hidden" />

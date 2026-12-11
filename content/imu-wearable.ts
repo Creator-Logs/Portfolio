@@ -7,7 +7,6 @@ export const hero = {
   eyebrow: "Project",
   title: "Waist-mounted wearable + AI camera",
   subtitle: "To manage load in high-impact sports.",
-  role: "Hardware · Firmware · Software",
   image: {
     src: "/project_media/athletic-load-management/hero.webp", // Ansh's "render 3" on white, cropped to the objects (1180 × 810); source in assets-src/
     alt: "Render of the waist-mounted IMU wearable next to the pan-tilt camera rig",
