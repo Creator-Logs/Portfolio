@@ -21,21 +21,25 @@ const head = (x: number, y: number, dir: Dir) =>
   dir === "r" ? `${x},${y} ${x - 10},${y - 6} ${x - 10},${y + 6}` : `${x},${y} ${x - 6},${y + 10} ${x + 6},${y + 10}`;
 
 const LINKS: { d: string; heads: [number, number, Dir][]; label?: string; lx?: number; ly?: number; delay: number }[] = [
-  { d: "M190 235 H246", heads: [[250, 235, "r"]], label: d.links.pack, lx: 196, ly: 223, delay: 0 },
-  { d: "M440 235 H480 V85 H506", heads: [[510, 85, "r"]], label: d.links.motor, lx: 404, ly: 73, delay: 0.2 },
-  { d: "M480 235 V305 H506", heads: [[510, 305, "r"]], delay: 0.35 },
-  { d: "M720 85 H806", heads: [[810, 85, "r"]], label: d.links.phases, lx: 732, ly: 73, delay: 0.5 },
-  { d: "M720 305 H806", heads: [[810, 305, "r"]], label: d.links.logic, lx: 732, ly: 293, delay: 0.6 },
+  { d: "M170 195 H246", heads: [[250, 195, "r"]], label: d.links.pack, lx: 180, ly: 183, delay: 0 },
+  { d: "M420 195 H460 V65 H506", heads: [[510, 65, "r"]], label: d.links.motor, lx: 352, ly: 53, delay: 0.2 },
+  { d: "M460 195 V325 H506", heads: [[510, 325, "r"]], delay: 0.35 },
+  { d: "M710 65 H796", heads: [[800, 65, "r"]], label: d.links.phases, lx: 722, ly: 53, delay: 0.5 },
+  { d: "M710 325 H796", heads: [[800, 325, "r"]], label: d.links.logic, lx: 722, ly: 313, delay: 0.6 },
 ];
 
-function Box({ x, y, w = 190, h = 110, title, line }: { x: number; y: number; w?: number; h?: number; title: string; line: string }) {
+type Img = { src: string; w: number; h: number };
+
+// A part: its render on a studio tile (dark parts need a light ground, as in §1 / §2), name and line below.
+function Part({ x, y, w, h = 130, title, line, img }: { x: number; y: number; w: number; h?: number; title: string; line: string; img: Img }) {
   return (
     <g>
-      <rect x={x} y={y} width={w} height={h} rx={10} className="fill-ink-2 stroke-brown" />
-      <text x={x + 20} y={y + 44} className="fill-cream font-display" fontSize={20} fontWeight={800}>
+      <rect x={x} y={y} width={w} height={h} rx={12} className="fill-studio-warm" />
+      <image href={img.src} x={x + 16} y={y + 14} width={w - 32} height={h - 28} preserveAspectRatio="xMidYMid meet" />
+      <text x={x} y={y + h + 30} className="fill-cream font-display" fontSize={21} fontWeight={800}>
         {up(title)}
       </text>
-      <text x={x + 20} y={y + 70} className="fill-cream-dim font-sans" fontSize={15}>
+      <text x={x} y={y + h + 53} className="fill-cream-dim font-sans" fontSize={15}>
         {line}
       </text>
     </g>
@@ -46,17 +50,17 @@ function Diagram({ shown }: { shown: boolean }) {
   const fade = (delay: number): React.CSSProperties => ({ opacity: shown ? 1 : 0, transition: `opacity 0.6s ${EASE} ${delay}s` });
   return (
     <svg
-      viewBox="0 0 1000 380"
+      viewBox="0 0 1000 460"
       className="hidden w-full md:block"
       role="img"
       aria-label="Power path. The 4S pack at 14.8 volts goes through the BMS and a 5 amp fuse. From there it supplies the two SimpleFOC Mini motor drivers, which drive the pan and tilt gimbal motors, and a buck converter that feeds the Teensy 4.1 through a diode."
     >
-      <Box x={0} y={180} {...d.pack} />
-      <Box x={250} y={180} {...d.protect} />
-      <Box x={510} y={30} w={210} {...d.drivers} />
-      <Box x={810} y={30} {...d.motors} />
-      <Box x={510} y={250} w={210} {...d.buck} />
-      <Box x={810} y={250} {...d.teensy} />
+      <Part x={0} y={130} w={170} {...d.pack} />
+      <Part x={250} y={130} w={170} {...d.protect} />
+      <Part x={510} y={0} w={200} {...d.drivers} />
+      <Part x={800} y={0} w={200} {...d.motors} />
+      <Part x={510} y={260} w={200} {...d.buck} />
+      <Part x={800} y={260} w={200} {...d.teensy} />
       {LINKS.map((l) => (
         <g key={l.d} style={fade(l.delay)}>
           <path d={l.d} fill="none" className="stroke-cream-dim" strokeWidth={1.5} />
@@ -70,16 +74,30 @@ function Diagram({ shown }: { shown: boolean }) {
           )}
         </g>
       ))}
-      <circle cx={480} cy={235} r={3.5} className="fill-cream-dim" style={fade(0.2)} />
+      <circle cx={460} cy={195} r={3.5} className="fill-cream-dim" style={fade(0.2)} />
     </svg>
   );
 }
 
-function Card({ title, line, children }: { title: string; line: string; children?: React.ReactNode }) {
+function Thumb({ img }: { img: Img }) {
+  return (
+    <div className="flex h-16 w-20 shrink-0 items-center justify-center rounded-lg bg-studio-warm p-2">
+      {/* eslint-disable-next-line @next/next/no-img-element -- small part render sized by its tile */}
+      <img src={img.src} width={img.w} height={img.h} alt="" className="max-h-full w-auto" loading="lazy" />
+    </div>
+  );
+}
+
+function Card({ title, line, img, children }: { title: string; line: string; img?: Img; children?: React.ReactNode }) {
   return (
     <div className="rounded-xl border border-brown bg-ink-2 p-4">
-      <p className="type-h4">{title}</p>
-      <p className="type-body2 mt-1 text-cream-dim">{line}</p>
+      <div className="flex items-center gap-4">
+        {img && <Thumb img={img} />}
+        <div>
+          <p className="type-h4">{title}</p>
+          <p className="type-body2 mt-1 text-cream-dim">{line}</p>
+        </div>
+      </div>
       {children}
     </div>
   );

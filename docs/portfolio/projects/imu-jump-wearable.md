@@ -152,6 +152,10 @@ Use these exactly; anything else needs Ansh's confirmation.
   5 A fuse → 2× SimpleFOC Mini → pan / tilt motors, and → buck converter → diode → Teensy 4.1; laptop removed
   from the diagram by Ansh, 2026-12-10),
   then three cards: Cells, Protection, Battery life.
+- Power-path blocks carry images (Ansh, 2026-12-10): pack = deck's assembled render, BMS + fuse = deck's cutaway,
+  SimpleFOC Mini / GL35 / Pololu D24V22Fx buck / Teensy 4.1 = Cycles renders of their STEP files from Ansh's Downloads
+  (copied to `assets-src/athletic-load-management/*.step`; `render_part.py` with `PART_STYLE` board-dark /
+  anodized / board-green, since those STEPs carry no colours).
 - **3b (wearable battery) dropped** (Ansh, 2026-12-10): §2 already covers the 400 mAh cell, XIAO charging and 8 h.
 - STEP 0 questions:
   - [x] Rig pack: cells, capacity, BMS? Answer: 18650s, 3000 mAh per cell, 4S1P → 14.8 V nominal, 16.8 V full,

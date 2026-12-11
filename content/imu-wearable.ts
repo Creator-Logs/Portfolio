@@ -124,6 +124,8 @@ export const board = {
 //   electronics: Teensy 4.1 ~100 mA at 5 V + 2 encoders ~15 mA at 3.3 V ≈ 0.6 W, through an ~85% buck ≈ 0.7 W.
 //   total ≈ 4.0 W → 44.4 Wh / 4.0 W ≈ 11 h; ~95% usable to the BMS cutoff → ~10.5 h → "10 h".
 // The camera runs on its own battery / the laptop's USB, so it isn't on this pack.
+const rigImg = (name: string, w: number, h: number) => ({ src: `/project_media/athletic-load-management/${name}.webp`, w, h });
+
 export const power = {
   intro: "I built the rig's pack from four 18650 cells in series, with a BMS for balancing and protection. It sits in a 3D-printed box that slides onto the tripod.",
   spec: "4S1P · 18650 · 14.8 V · 44.4 Wh · 10 h battery life",
@@ -140,12 +142,14 @@ export const power = {
     caption: "The real pack, before boxing",
   },
   diagram: {
-    pack: { title: "4S pack", line: "14.8 V · 44.4 Wh" },
-    protect: { title: "BMS + fuse", line: "Protection · 5 A fuse" },
-    drivers: { title: "Motor drivers", line: "2× SimpleFOC Mini" },
-    motors: { title: "Gimbal motors", line: "Pan + tilt" },
-    buck: { title: "Buck converter", line: "Steps down the pack" },
-    teensy: { title: "Teensy 4.1", line: "Runs the FOC loop" },
+    // Images: the deck's assembled / cutaway pack renders; the rest are Cycles renders of the parts' STEP files
+    // (scripts/renders/render_part.py; sources in assets-src/athletic-load-management/*.step).
+    pack: { title: "4S pack", line: "14.8 V · 44.4 Wh", img: rigImg("rig-pack-assembled", 466, 700) },
+    protect: { title: "BMS + fuse", line: "Protection · 5 A fuse", img: rigImg("rig-pack-cutaway", 467, 700) },
+    drivers: { title: "Motor drivers", line: "2× SimpleFOC Mini", img: rigImg("part-simplefoc-mini", 560, 424) },
+    motors: { title: "Gimbal motors", line: "Pan + tilt", img: rigImg("part-gl35", 560, 508) },
+    buck: { title: "Buck converter", line: "Steps down the pack", img: rigImg("part-buck", 560, 413) },
+    teensy: { title: "Teensy 4.1", line: "Runs the FOC loop", img: rigImg("part-teensy", 560, 279) },
     links: { pack: "14.8 V", motor: "Motor supply", phases: "3-phase", logic: "Diode" },
   },
   cards: [
