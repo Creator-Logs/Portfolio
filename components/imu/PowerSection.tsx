@@ -22,11 +22,11 @@ const head = (x: number, y: number, dir: Dir) =>
 
 const LINKS: { d: string; heads: [number, number, Dir][]; label?: string; lx?: number; ly?: number; delay: number }[] = [
   { d: "M190 235 H246", heads: [[250, 235, "r"]], label: d.links.pack, lx: 196, ly: 223, delay: 0 },
-  { d: "M440 235 H480 V85 H516", heads: [[520, 85, "r"]], label: d.links.motor, lx: 404, ly: 73, delay: 0.2 },
-  { d: "M480 235 V305 H516", heads: [[520, 305, "r"]], delay: 0.35 },
-  { d: "M710 85 H806", heads: [[810, 85, "r"]], label: d.links.phases, lx: 724, ly: 73, delay: 0.5 },
-  { d: "M710 305 H806", heads: [[810, 305, "r"]], label: d.links.logic, lx: 724, ly: 293, delay: 0.6 },
-  { d: "M710 465 H905 V364", heads: [[905, 360, "u"]], label: d.links.usb, lx: 724, ly: 453, delay: 0.75 },
+  { d: "M440 235 H480 V85 H506", heads: [[510, 85, "r"]], label: d.links.motor, lx: 404, ly: 73, delay: 0.2 },
+  { d: "M480 235 V305 H506", heads: [[510, 305, "r"]], delay: 0.35 },
+  { d: "M720 85 H806", heads: [[810, 85, "r"]], label: d.links.phases, lx: 732, ly: 73, delay: 0.5 },
+  { d: "M720 305 H806", heads: [[810, 305, "r"]], label: d.links.logic, lx: 732, ly: 293, delay: 0.6 },
+  { d: "M720 465 H905 V364", heads: [[905, 360, "u"]], label: d.links.usb, lx: 732, ly: 453, delay: 0.75 },
 ];
 
 function Box({ x, y, w = 190, h = 110, title, line }: { x: number; y: number; w?: number; h?: number; title: string; line: string }) {
@@ -50,15 +50,15 @@ function Diagram({ shown }: { shown: boolean }) {
       viewBox="0 0 1000 520"
       className="hidden w-full md:block"
       role="img"
-      aria-label="Power path. The 4S pack at 14.8 volts goes through the BMS and a 5 amp fuse. From there it supplies the two SimpleFOC Mini motor drivers, which drive the pan and tilt gimbal motors, and a buck regulator that feeds the Teensy 4.1 through a diode. The laptop's USB also powers the Teensy through a diode, so the pack can't back-feed the laptop."
+      aria-label="Power path. The 4S pack at 14.8 volts goes through the BMS and a 5 amp fuse. From there it supplies the two SimpleFOC Mini motor drivers, which drive the pan and tilt gimbal motors, and a buck converter that feeds the Teensy 4.1 through a diode. The laptop's USB also powers the Teensy through a diode, so the pack can't back-feed the laptop."
     >
       <Box x={0} y={180} {...d.pack} />
       <Box x={250} y={180} {...d.protect} />
-      <Box x={520} y={30} {...d.drivers} />
+      <Box x={510} y={30} w={210} {...d.drivers} />
       <Box x={810} y={30} {...d.motors} />
-      <Box x={520} y={250} {...d.buck} />
+      <Box x={510} y={250} w={210} {...d.buck} />
       <Box x={810} y={250} {...d.teensy} />
-      <Box x={520} y={410} {...d.laptop} />
+      <Box x={510} y={410} w={210} {...d.laptop} />
       {LINKS.map((l) => (
         <g key={l.d} style={fade(l.delay)}>
           <path d={l.d} fill="none" className="stroke-cream-dim" strokeWidth={1.5} />

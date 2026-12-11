@@ -144,7 +144,7 @@ export const power = {
     protect: { title: "BMS + fuse", line: "Protection · 5 A fuse" },
     drivers: { title: "Motor drivers", line: "2× SimpleFOC Mini" },
     motors: { title: "Gimbal motors", line: "Pan + tilt" },
-    buck: { title: "Buck", line: "Steps down the pack" },
+    buck: { title: "Buck converter", line: "Steps down the pack" },
     teensy: { title: "Teensy 4.1", line: "Runs the FOC loop" },
     laptop: { title: "Laptop", line: "USB commands" },
     links: { pack: "14.8 V", motor: "Motor supply", phases: "3-phase", logic: "Diode", usb: "USB · diode" },
