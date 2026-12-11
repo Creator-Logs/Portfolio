@@ -222,8 +222,10 @@ below keep their original plan numbers.
 - **Pause / Play** button by the timeline (Ansh, 2026-12-11): Pause holds until Play (scrubbing while paused doesn't
   auto-resume); Play hands it back to self-play.
 - Swapping the jump: `scripts/media/jump_assets.py <volatyc/apps> <session> <window start> <window end>` (volatyc venv)
-  rebuilds clip, poster, filmstrip and trace. The session's FIRST jump (10.1 s, 0.698 s, 23.5 in) was tried
-  2026-12-11 and not used: athlete tiny at the far end of the court, a bystander's face for ~1 s, camera whip at the end.
+  rebuilds clip, poster, filmstrip and trace (`JUMP_OUT=<dir>` writes a preview elsewhere).
+- **Final choice (Ansh, 2026-12-11): the session's FIRST jump**, untrimmed (window 6.5-13 s): take-off 10.116 s,
+  T = 0.698 s, h = 23.5 in. Claude flagged that the athlete is far away, a bystander's face shows for ~1 s and the
+  camera whips at the end; Ansh reviewed the clip and said it's fine.
 - **Jump height is reported in inches** (Ansh, 2026-12-11): readout 24.6 in, equation h = g·T²/8 = 386 in/s² ×
   (0.714 s)² / 8 = 24.6 in, results row "0.70 in median error".
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.

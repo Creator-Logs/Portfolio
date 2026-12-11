@@ -194,12 +194,10 @@ export const rigCad = {
 // LOAO (2026-12-11, volatyc flight.py, script kept in the portfolio docs): thresholds grid-searched on the other 3
 // athletes' 30 hand-marked jumps + 23 no-jump windows (false flights <= 15%), chosen setting scored on the held-out
 // athlete's 23 jumps: 23/23 found, 21/23 within 30 ms, median flight-time error 9.5 ms (p90 26 ms), median height
-// error 1.78 cm (0.70 in). The jump shown (Ansh, 2026-12-11: "the latest session in November", not his latest
-// session, whose video is broken): session 20261129-171115 (gym, Osmo on the tracking rig, current wearable), the
-// last jump at 27.93 s. flight.py on its standard window: T = 0.714 s, h = 0.625 m; landing 14 g, push 9.1 g.
-// The session's video has an uneven frame rate (~21 fps saved as 30), so the clip is re-timed frame by frame from
-// each frame's exposure time (read_session) to stay in sync with the IMU. Trace + events in
-// /project_media/athletic-load-management/jump-trace.json.
+// error 1.78 cm (0.70 in). The jump shown (Ansh, 2026-12-11: latest November session, its FIRST jump, untrimmed):
+// session 20261129-171115 (gym, Osmo on the tracking rig, current wearable), take-off 10.116 s. flight.py on its
+// standard window: T = 0.698 s, h = 0.597 m (23.5 in); push 12.4 g, landing 16.3 g. Clip re-timed frame by frame
+// from the session's frame times (uneven frame rate). Rebuild with scripts/media/jump_assets.py.
 export const jump = {
   intro: "One of my jumps, as the sensor on my lower back sees it. It plays on its own; drag the slider to look at any moment.",
   video: {
