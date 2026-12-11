@@ -105,15 +105,11 @@ Use these exactly; anything else needs Ansh's confirmation.
   - [x] Camera link? Answer: the Osmo is connected to the laptop over USB as a webcam (for now).
   - [x] Section index + number keys: built in this session (`components/project/SectionIndex.tsx`; 0 = top).
   - [x] Placeholder title until §0: "IMU Wearable + Tracking Camera Rig" is OK.
-- Built: `components/imu/SystemDiagram.tsx` (desktop SVG whose arrows draw in once; mobile stacked HTML cards),
-  copy in `content/imu-wearable.ts`. Sync block lists: wearable clock → laptop clock, 20 ms IMU offset (tap test),
-  video shift measured from jumps.
-- Visual pass (Ansh, 2026-12-10): rig and wearable are real images (cut from `landing/renders/jump-load.webp`; the closed
-  black box is the wearable) on light tiles; the laptop is a photo with tracking / sync / metrics on its screen.
-  Ansh's pngtree MacBook link blocks scripted downloads, so the photo is Wikimedia Commons "MacBook Pro transparency.png"
-  (CC BY 2.0, derived from a photo by Jarkko Laine). Ansh: **no credit line on or next to the image**; attribution
-  is kept in `content/imu-wearable.ts`. CC BY expects a credit somewhere reasonable (e.g. a site credits line), so
-  revisit before launch or swap for an image that needs none.
+- Built: `components/imu/SystemDiagram.tsx`, copy in `content/imu-wearable.ts`. After Ansh's review (2026-12-10):
+  **flow only, no part numbers / specs / protocol details** in this diagram (those belong in later sections).
+  Camera rig and wearable are real images (cut from `landing/renders/jump-load.webp`; the closed black box is the
+  wearable) on light tiles; the laptop is **drawn in SVG** (no photo) with Tracking, Sync and Metrics on its screen.
+  Links: Video, Motion data, and a dashed "Aims the camera" arrow from Tracking back to the rig.
 
 ### 2 · The board ☐
 - Schematic, PCB layout, assembled board (images from the deck or KiCad exports).
