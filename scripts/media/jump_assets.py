@@ -13,6 +13,7 @@ off and give a wrong flight). Writes into public/project_media/athletic-load-man
 Needs ffmpeg on PATH and sharp (node) for the webp encodes.
 """
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -27,7 +28,7 @@ sys.path.insert(0, str(APPS))
 import modules.jumps.flight as F  # noqa: E402
 from modules.sessions.reader import read_session  # noqa: E402
 
-OUT = Path("public/project_media/athletic-load-management")
+OUT = Path(os.environ.get("JUMP_OUT", "public/project_media/athletic-load-management"))  # JUMP_OUT: preview elsewhere
 PRE, DUR = 1.33, 2.7
 G = F.G
 
