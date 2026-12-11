@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { ChapterHeader } from "@/components/ui/ChapterHeader";
+import { SpecTable } from "@/components/ui/SpecTable";
 import { power as p } from "@/content/imu-wearable";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -154,15 +155,7 @@ export function PowerSection() {
         <ChapterHeader number="03" eyebrow="Power" lines={["Custom battery pack.", "10 hours per charge."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
           <p className="type-body1 max-w-[40ch] text-cream-dim">{p.intro}</p>
-          {/* Spec table (DESIGN §5): mono label, value, dotted rule per row. */}
-          <dl className="mt-8">
-            {p.specs.map((r) => (
-              <div key={r.label} className="rule-dotted grid grid-cols-[8.5rem_1fr] gap-4 py-3 max-md:grid-cols-[6.5rem_1fr]">
-                <dt className="type-label pt-[0.2em] text-grey-brown">{r.label}</dt>
-                <dd className="type-body2 text-cream">{r.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <SpecTable rows={p.specs} className="mt-8" />
         </div>
       </div>
 

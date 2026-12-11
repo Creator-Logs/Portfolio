@@ -172,18 +172,22 @@ Use these exactly; anything else needs Ansh's confirmation.
         `rig-pack-{exploded,assembled,cutaway}.webp`. The slide says "up to 12 hours"; the page uses the calculated 10 h.
 - Built: `components/imu/PowerSection.tsx`, copy in `content/imu-wearable.ts` (`power`).
 
-### 4 · CAD ☐
-- **4a. IMU wearable:** exploded view with labelled parts (board, battery, housing, clip), short design notes from
-  the enclosure requirements (doesn't rotate or bounce on the waistband, survives dives, sweat-resistant, keyed so it
-  can't go on upside down, nothing blocking the antenna).
-- **4b. Camera rig:** exploded view with labelled parts (2 GL35 motors, Teensy, drivers, battery box, camera mount),
-  short design notes (cables through the hollow pan shaft, continuous tilt, payload balance).
-- Images or renders by default; 3D viewer only if there's time.
+### 4 · CAD ◐ (4b camera rig built 2026-12-10; 4a wearable deferred by Ansh)
+- **4b (built):** light section. Header: title, intro, spec table (material, motors, pan, tilt, camera, tripod).
+  Ansh's "render 1" (exploded + assembled in one white-backed frame, multiplied onto the ground) with 7 numbered
+  callouts and the matching part list beside it.
+- **4a (not built):** Ansh, 2026-12-10: "Just do 4B right now. Don't do any wearable CAD right now." Plan when it comes
+  back: Cycles exploded render from the wearable CAD (`assets-src/trinkets/raw/imu.glb`, parts separate) with the
+  same callouts. Note: that CAD still has an ST VL53L1X part on the PCB that isn't on the schematic: ask before showing.
 - STEP 0 questions:
-  - [ ] Exploded-view images / renders, or Fusion files to render? Answer:
-  - [ ] Which parts to label on each? Answer:
-  - [ ] Enclosure material, print process, how it clips on, how it's sealed? Answer:
-  - [ ] Any drop / dive / sweat testing done? Answer:
+  - [x] Exploded view? Answer: rig = existing "render 1" (Downloads; `assets-src/athletic-load-management/rig-exploded.png`).
+  - [x] Which parts to label? Claude proposed names (camera mount, tilt motor, tilt arm, pan motor, pan housing,
+        electronics, base); Ansh didn't correct them. The PCB in the base is labelled "Electronics · Teensy 4.1 +
+        motor drivers" (not confirmed whether it's a custom board or a carrier).
+  - [x] Rig material? Answer: CF-PC. Camera: two-prong mount. Tripod: 1/4-20 thread.
+  - [ ] Wearable enclosure material / clip / seal, drop or sweat testing: deferred with 4a.
+- Built: `components/imu/RigCadSection.tsx`, copy in `content/imu-wearable.ts` (`rigCad`); spec table is now the
+  shared `components/ui/SpecTable.tsx` (also used in §3).
 
 ### 5 · Firmware + wireless link ☐
 - Firmware pipeline diagram: I2C bus → BMI088 driver (config verified by read-back) → on-device Mahony orientation →
