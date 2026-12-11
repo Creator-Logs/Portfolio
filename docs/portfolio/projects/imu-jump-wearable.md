@@ -14,7 +14,7 @@
 - **Focus: hardcore engineering and the technical side.** No business, market, pricing or injury-statistics content
   from the deck.
 - **Not company-branded.** It must work for any hardware, wearables or robotics conversation.
-- No project name yet: the hero uses a descriptive title (confirm in the hero session). Don't use "Impulse" or
+- No project name: the hero title is "Waist-mounted wearable + AI camera" (Ansh, 2026-12-10). Don't use "Impulse" or
   "Volatyc" unless Ansh says so.
 
 ## Sources
@@ -67,8 +67,8 @@ Use these exactly; anything else needs Ansh's confirmation.
 
 - Anchors per section (`id`). ~~Section index + number keys~~: built, then removed by Ansh on 2026-12-10. Don't re-add.
 - Photos, CAD, SVG diagrams first. Max ~2 short lines of body text per block.
-- Plain hyphens, **no em dashes**, no hype words. First person only for parts Ansh personally did (team of 3:
-  Ansh Gupta, Enoch Sun, Jackson Slamowitz; ask in the hero session what Ansh owned).
+- Plain hyphens, **no em dashes**, no hype words. Ansh built every part himself (answered 2026-12-10), so first
+  person is fine throughout.
 - No invented numbers. If something wasn't measured, say so.
 - Tokens and components from `DESIGN.md` only (Warm Graphite, no accent). Diagrams drawn in SVG with the same tokens.
 - Out of scope: big headline-number row, v1 vs v2 comparison, business / market / pricing, a "next steps" section.
@@ -77,17 +77,24 @@ Use these exactly; anything else needs Ansh's confirmation.
 
 ## Sections
 
-### 0 · Hero ☐
+### 0 · Hero ☑ (built 2026-12-10)
 - Descriptive title (no product name), one-line subtitle, `TOOLS USED` chips, spec line.
 - One strong visual: photo of the wearable and the rig together, or one of them, or a render.
 - **No big numbers. No v1/v2.**
 - STEP 0 questions:
-  - [ ] Title and subtitle wording? Answer:
-  - [ ] Hero visual (which photo / render)? Answer:
-  - [ ] What did Ansh personally own (board, firmware, enclosure, rig, software, ML)? Answer:
-  - [ ] Athlete faces / gym video OK to show, or only Ansh? Answer:
-  - [ ] Tools list for the chips? Answer:
-  - [ ] Public GitHub link or keep private? Answer:
+  - [x] Title and subtitle wording? Answer: "Waist-mounted wearable + AI camera to manage load in high-impact sports".
+        Built as title "Waist-mounted wearable + AI camera" + subtitle "To manage load in high-impact sports."
+  - [x] Hero visual (which photo / render)? Answer: the white-background rig + wearable render ("render 3", source in
+        `assets-src/athletic-load-management/hero-render.png`), full screen. Light section; the render is multiplied
+        onto the off-white ground (no pure white), cropped to the objects, right of the text on desktop, under it on mobile.
+  - [x] What did Ansh personally own? Answer: everything. Spec line: "Jan 2026 – Present · Hardware · Firmware · Software".
+  - [ ] Athlete faces / gym video OK to show, or only Ansh? Answer: not needed for the hero (render); ask in §7.
+  - [x] Tools list for the chips? Answer: KiCad, PyTorch, Fusion 360.
+  - [x] Public GitHub link or keep private? Answer: private, no link.
+  - [x] Period? Answer: Jan 2026 – Present.
+  - [x] Landing card: updated to match (subtitle = the hero sentence, period, tools, spec line
+        "Custom PCB · Bluetooth LE · AI camera rig"; the old "500 Hz · 1D CNN · 2.5 cm" is gone).
+- Built: `components/imu/ImuHero.tsx`, copy in `content/imu-wearable.ts` (`hero`) + `content/projects.ts`.
 
 ### 1 · System at a glance ☑ (built 2026-12-10)
 - SVG block diagram. Two data sources: **Camera (video)** and **IMU wearable (BLE)**, both pointing at the **Laptop**.

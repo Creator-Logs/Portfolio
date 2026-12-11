@@ -1,6 +1,19 @@
 // IMU wearable + tracking camera rig page (docs/portfolio/projects/imu-jump-wearable.md).
 // Every fact traces to that file's "Facts verified from the codebase" list or an answer recorded there.
 
+// §0 Hero (Ansh, 2026-12-10): title + subtitle are his sentence split at "to"; he built every part;
+// tools KiCad, PyTorch, Fusion 360; period Jan 2026 – Present; repo stays private (no GitHub link).
+export const hero = {
+  eyebrow: "Project",
+  title: "Waist-mounted wearable + AI camera",
+  subtitle: "To manage load in high-impact sports.",
+  role: "Hardware · Firmware · Software",
+  image: {
+    src: "/project_media/athletic-load-management/hero.webp", // Ansh's "render 3" on white, cropped to the objects (1180 × 810); source in assets-src/
+    alt: "Render of the waist-mounted IMU wearable next to the pan-tilt camera rig",
+  },
+};
+
 // §1 System at a glance: the flow only, no part numbers or specs (Ansh, 2026-12-10). Device images are cut from
 // Ansh's render (landing/renders/jump-load.webp). Metrics: Ansh wants all five shown.
 export const system = {
