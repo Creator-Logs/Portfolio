@@ -198,21 +198,27 @@ export const rigCad = {
 // h = 0.603 m (take-off 12 ms after the hand mark, landing 2 ms after). Trace + events from flight.py in
 // /project_media/athletic-load-management/jump-trace.json.
 export const jump = {
-  intro: "The detector finds take-off and landing in the lower-back IMU stream, then turns flight time into height. One of my jumps, at half speed:",
+  intro: "How one of my jumps goes from raw sensor data to a height. Scroll through it.",
   video: {
     mp4: "/project_media/athletic-load-management/jump-clip.mp4",
     webm: "/project_media/athletic-load-management/jump-clip.webm",
     poster: "/project_media/athletic-load-management/jump-poster.webp",
   },
   trace: "/project_media/athletic-load-management/jump-trace.json",
-  // Each step lights up when the video reaches its event (keys into the trace's `events`).
-  steps: [
-    { at: "start", title: "Stream", line: "Up-axis acceleration and |a| from the lower back, 400 Hz." },
-    { at: "cross", title: "Push", line: "A push longer than a running step comes before every take-off." },
-    { at: "takeoff", title: "Take-off", line: "The up axis plunges through 0 g as the feet leave the floor." },
-    { at: "landing", title: "Free fall", line: "Vertical acceleration averages near 0 g between the two." },
-    { at: "landing", title: "Landing", line: "The largest |a| peak after take-off, timed where it rises through 1 g." },
-    { at: "result", title: "Height", line: "h = g·T² / 8 from the flight time T." },
+  // Scroll story (Ansh, 2026-12-11): first how the IMU's acceleration becomes vertical acceleration, then the
+  // detector's steps on the vertical trace only. `mode` sets the stage; `hold` is where the video freezes (seconds
+  // into the clip, or an event key + offset). Peaks are from the trace: push 6.7 g, landing 5.8 g, air mean 0.04 g.
+  // Rotation check: the sensor's acceleration rotated by its logged orientation reproduces the logged vertical
+  // acceleration (correlation 1.0, rms 0.06 m/s²).
+  story: [
+    { part: "From sensor to vertical", mode: "axes", hold: { t: 0.7 }, title: "The sensor feels three directions", line: "The IMU on my lower back measures acceleration along its own three axes, 400 times a second. Run, lean or twist and all three change." },
+    { part: "From sensor to vertical", mode: "tilt", hold: { t: 1.0 }, title: "It knows how it's tilted", line: "The gyroscope tracks how the sensor is turned. A filter fuses gyro and accelerometer into the sensor's orientation for every sample." },
+    { part: "From sensor to vertical", mode: "vertical", hold: { t: 1.2 }, title: "Rotate it into the room", line: "Each sample is rotated by that orientation into the room's frame and only the vertical part is kept. Standing still reads 1 g; in the air it reads 0 g." },
+    { part: "Finding the jump", mode: "push", hold: { at: "cross", d: 0 }, title: "Push", line: "To jump, I drive into the floor: vertical acceleration climbs to 6.7 g." },
+    { part: "Finding the jump", mode: "takeoff", hold: { at: "takeoff", d: 0.03 }, title: "Take-off", line: "The moment my feet leave the floor it plunges through 0 g. That's take-off." },
+    { part: "Finding the jump", mode: "air", hold: { at: "takeoff", d: 0.35 }, title: "In the air", line: "With nothing to push against it hovers around 0 g. The stopwatch runs." },
+    { part: "Finding the jump", mode: "landing", hold: { at: "landing", d: 0.06 }, title: "Landing", line: "Landing is the hardest hit, 5.8 g. The stopwatch stops at 0.70 s." },
+    { part: "Finding the jump", mode: "height", hold: { t: 2.6 }, title: "Height", line: "Time in the air gives height: h = g·T² / 8. 0.70 s in the air is a 60 cm jump." },
   ],
   results: {
     title: "Tested on an athlete it never saw",

@@ -203,16 +203,16 @@ below keep their original plan numbers.
   - [x] 400 Hz (current) or 500 Hz (resume)? Answer: 400 Hz accel / 1 kHz gyro, the firmware values (answered in §2).
   - [ ] Include the rig's USB serial protocol (CRC-16 frames, watchdogs, fault codes) here or keep this wearable-only? Answer:
 
-### 6 · From signal to jump ☑ (built 2026-12-11; page section 05)
-- Light section. One of Ansh's jumps (session 20260318-195138, 274.62 s, approach jump) loops at half speed; the
-  video's clock drives an SVG plot of the up axis and |a| (flight.py's 50 Hz zero-phase filter, 200 Hz for the web):
-  the trace draws to the playhead and the detector's steps appear as it reaches them (push, take-off, free fall,
-  landing, height h = g·T²/8 = 60 cm, T = 0.70 s). Six step captions under it (phones: only the current one).
-  Pausing on a phase (Ansh asked, 2026-12-11): Play/Pause pill on the video, click a step (seeks just past its
-  moment and pauses), drag across the plot to scrub; phones get ‹ › on the step caption. Playhead control (Ansh,
-  2026-12-11): a range slider under the plot spanning exactly its time axis (knob under the playhead line, ticks at
-  push / take-off / landing, time readout, arrow keys step 10 ms); the plot's playhead has a knob too. The flight band grows with
-  the playhead. Reduced motion: no autoplay, finished plot until the visitor interacts.
+### 6 · From signal to jump ☑ (built 2026-12-11; page section 05; rebuilt as a scroll story the same day)
+- Ansh found the first version (looping video + two-trace plot + scrubber) confusing for a layman and asked for a
+  scroll-through: first how the IMU's acceleration becomes vertical acceleration, then the steps on the vertical
+  acceleration only. Built as a sticky stage (video + chart; phones: pinned under the nav with the step text) beside
+  8 scrolling steps. Each step plays the clip forward at half speed to its moment and freezes (scrolling back jumps).
+  1. Sensor axes (X/Y/Z traces) 2. Tilt (gizmo driven by the logged body->world quaternion) 3. Rotate into the room
+  (axes fade, vertical draws; 1 g standing / 0 g weightless labels) 4. Push (6.7 g) 5. Take-off 6. In the air
+  (stopwatch, frozen mid-flight) 7. Landing (5.8 g, stopwatch stops at 0.70 s) 8. Height (60 cm + ruler).
+  Verified: sensor acceleration rotated by its quaternion reproduces the logged vertical (corr 1.0, rms 0.06 m/s²).
+  The play/pause, step buttons and playhead slider of the first version were removed with it.
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
 - STEP 0 questions:
   - [x] Which numbers? Answer (Ansh, 2026-12-11): repo numbers only, never the resume's; run a leave-one-athlete-out
