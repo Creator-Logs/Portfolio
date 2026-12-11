@@ -11,7 +11,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 // vertical acceleration, air time, height). Below, one timeline: a filmstrip of frames at their times, the vertical
 // acceleration with labelled phase bands, and a slider with snap points; one playhead runs through all of it.
 // It plays itself (half speed, looping) while idle and on screen; any touch hands control to the visitor, and it
-// resumes after a few idle seconds. After landing the readouts show the physics (h = g·T²/8 with the numbers).
+// resumes after a few idle seconds. A Pause / Play button holds it paused until Play (Ansh, 2026-12-11). After landing the readouts show the physics (h = g·T²/8 with the numbers).
 // Underneath: only the held-out athlete results (Ansh, 2026-12-11: technical cards removed).
 
 type Trace = {
@@ -158,12 +158,14 @@ export function JumpSection() {
   const box = useRef<HTMLDivElement>(null);
   const idleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inView = useRef(false);
-  const driving = useRef(false); // the visitor has control
+  const driving = useRef(false); // the visitor has control (resumes after IDLE_MS)
+  const held = useRef(false); // the visitor pressed Pause: stays paused until they press Play
   const [now, setNow] = useState(0);
+  const [playing, setPlaying] = useState(false);
 
   const autoplay = () => {
     const v = video.current;
-    if (!v || reduced || driving.current || !inView.current) return;
+    if (!v || reduced || held.current || driving.current || !inView.current) return;
     v.playbackRate = RATE;
     v.play().catch(() => {});
   };
@@ -179,7 +181,14 @@ export function JumpSection() {
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    const sync = () => setPlaying(!v.paused);
+    v.addEventListener("play", sync);
+    v.addEventListener("pause", sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      v.removeEventListener("play", sync);
+      v.removeEventListener("pause", sync);
+    };
   }, []);
 
   // Self-play while idle and on screen (not under reduced motion: it parks mid-air instead).
@@ -214,10 +223,27 @@ export function JumpSection() {
     v.currentTime = t;
     setNow(t);
     if (idleTimer.current) clearTimeout(idleTimer.current);
+    if (held.current) return; // paused by the visitor: no auto-resume
     idleTimer.current = setTimeout(() => {
       driving.current = false;
       autoplay();
     }, IDLE_MS);
+  };
+  // Pause / Play: Pause holds until Play (no auto-resume); Play hands it back to self-play.
+  const toggle = () => {
+    const v = video.current;
+    if (!v) return;
+    if (idleTimer.current) clearTimeout(idleTimer.current);
+    if (v.paused) {
+      held.current = false;
+      driving.current = false;
+      if (tr && v.currentTime >= tr.duration - 0.05) v.currentTime = 0;
+      v.playbackRate = RATE;
+      v.play().catch(() => {});
+    } else {
+      held.current = true;
+      v.pause();
+    }
   };
   useEffect(
     () => () => {
@@ -318,6 +344,15 @@ export function JumpSection() {
               />
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={toggle}
+                aria-label={playing ? "Pause the timeline" : "Play the timeline"}
+                className="type-label mr-3 flex items-center gap-2 rounded-full bg-cream px-4 py-1.5 text-ink"
+              >
+                <span aria-hidden>{playing ? "❚❚" : "▶"}</span>
+                {playing ? "Pause" : "Play"}
+              </button>
               <span className="type-label mr-2 text-grey-brown">Jump to</span>
               {j.snaps.map((name) => (
                 <button

@@ -219,6 +219,11 @@ below keep their original plan numbers.
   standard window; a 4 s window cuts the landing off and gives a wrong 0.22 s). Its video has an uneven frame rate, so
   `jump-clip.mp4` is re-timed frame by frame from the session's frame times. The latest session (20261204-112913)
   has an unfinalized video (no moov atom); 20261204-034857's jump shows someone else plus a bystander: not used.
+- **Pause / Play** button by the timeline (Ansh, 2026-12-11): Pause holds until Play (scrubbing while paused doesn't
+  auto-resume); Play hands it back to self-play.
+- Swapping the jump: `scripts/media/jump_assets.py <volatyc/apps> <session> <window start> <window end>` (volatyc venv)
+  rebuilds clip, poster, filmstrip and trace. The session's FIRST jump (10.1 s, 0.698 s, 23.5 in) was tried
+  2026-12-11 and not used: athlete tiny at the far end of the court, a bystander's face for ~1 s, camera whip at the end.
 - **Jump height is reported in inches** (Ansh, 2026-12-11): readout 24.6 in, equation h = g·T²/8 = 386 in/s² ×
   (0.714 s)² / 8 = 24.6 in, results row "0.70 in median error".
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
