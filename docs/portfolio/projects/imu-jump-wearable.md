@@ -1,74 +1,173 @@
-# Project: IMU Jump-Height Wearable
+# Project: IMU Jump Wearable + Tracking Camera Rig
 
-> Route: `/projects/imu-wearable` · Order: **03** · Jan – May 2026
-> Tools: KiCad, C++ (Arduino), Python, PyTorch, pandas, SciPy, scikit-learn, sensor characterization
-
----
-
-## STEP 0 — Ask Ansh before writing any code (mandatory)
-1. "What do you already have for the IMU wearable?" — KiCad project / 3D export, enclosure CAD, photos of the PCB
-   (bare, soldered, in enclosure, on an athlete), firmware repo, dataset sample, training notebooks, plots
-   (confusion matrix, bias vs temperature, predicted vs video heights), demo video, report/slides.
-2. "Can the dataset or a sample of it be shown publicly (athlete privacy)?"
-3. "Is there a GitHub repo to link?"
+> Route: `/projects/imu-wearable` · Order: **03** · 2026
+> Plan agreed with Ansh on 2026-12-10 (replaces the earlier 3D-first spec).
+> **Build one section per Claude session.** Each session: read this file, run that section's STEP 0
+> (ask Ansh its questions, wait for answers), build, then write the answers back here and tick the section off.
 
 ---
 
-## Story arc
-**Hardware → Firmware → Data → Model → Accuracy.** A full-stack hardware + ML project: a custom board you can wear,
-that knows when you jump and how high.
+## Purpose and audience
 
-## Section spec
-1. **Hero** — Title `JUMP WEARABLE` (confirm name), subtitle *"A 6-axis IMU device that measures jump height"*,
-   spec line `CUSTOM PCB · 500 HZ · 1D CNN · 2.5 CM MEAN ERROR`. 3D: PCB + enclosure, pinned rotate; PCB glows
-   subtly (LED/emissive) when "on".
-2. **The Goal** — athlete-worn device to detect jumps and estimate height accurately vs video.
-3. **Chapter 01 / THE BOARD** — custom KiCad PCB, hand-soldered **0402 / QFN** parts. 3D: exploded enclosure → PCB
-   lifts out → hotspots on IMU, MCU, battery, connectors. Toggle "layers": top copper / silkscreen texture swap (if available).
-4. **Chapter 02 / FIRMWARE** — C++ firmware streaming 6-axis data at **500 Hz**, low-voltage cutoff + sleep mode
-   validated by battery-life testing. Visual: a live-looking oscilloscope strip (canvas) playing a recorded IMU trace.
-5. **Chapter 03 / KNOW YOUR SENSOR** — measured temperature-dependent gyro/accel bias vs datasheet; implemented firmware
-   temperature compensation. Visual: bias-vs-temp chart, before/after compensation.
-6. **Chapter 04 / THE DATA** — video-synced labeling pipeline; **200+ jumps, 1.43M samples, 6 athletes**.
-   Visual: synced video + signal scrubber (scroll scrubs both).
-7. **Chapter 05 / THE MODEL** — 1D CNN (PyTorch) on 8-channel windows (6-axis + magnitude + jerk), class-weighted loss
-   + augmentation for 1:12 imbalance → **0.95 jump F1 (99% accuracy)** on held-out windows. Visual: animated
-   architecture diagram (blocks as 3D extrusions or SVG), confusion matrix.
-8. **Chapter 06 / HOW HIGH** — DSP pipeline: Butterworth filtering → airtime thresholding → impact-peak landing
-   detection → height **2.5 cm mean error, r = 0.98** vs video. Visual: interactive chart toggling raw → filtered →
-   detected airtime, plus scatter predicted vs actual.
-9. **Interactive demo (signature)** — the device model "jumps" (follows a recorded trajectory); a big height readout
-   counts up in real time; user can pick one of a few recorded jumps.
-10. **Results** — stats: `0.95 F1`, `2.5 CM`, `r = 0.98`, `1.43M SAMPLES`. **Next** → Camera Gimbal.
+- Ansh screen-shares this page in hiring calls (first use: a hardware internship call on 2026-12-11) and talks
+  over it. It has to **scan visually**: photos, CAD, diagrams, one real data plot. Few paragraphs.
+- **Focus: hardcore engineering and the technical side.** No business, market, pricing or injury-statistics content
+  from the deck.
+- **Not company-branded.** It must work for any hardware, wearables or robotics conversation.
+- No project name yet: the hero uses a descriptive title (confirm in the hero session). Don't use "Impulse" or
+  "Volatyc" unless Ansh says so.
 
-## 3D treatment
-- PCB: KiCad *File → Export → glTF* (or VRML) → Blender: `pcb_soldermask`, `pcb_gold`, silkscreen texture, component
-  bodies (black epoxy `roughness .4`), USB/connectors `steel_polished`.
-- Enclosure: Fusion export, `pla_matte` (V1 FDM) with layer-line normal.
-- Charts: custom SVG/canvas in DESIGN tokens (orange signal on ink, dotted grid). Keep data files small: downsample
-  traces to ~2–5k points per chart, ship as compact JSON.
+## Sources
 
-## Assets requested from Ansh
-- [ ] KiCad project or glTF/VRML/STEP export of the PCB; board render or photo
-- [ ] Enclosure CAD (Fusion export)
-- [ ] Photos: bare PCB, soldered PCB (macro of 0402/QFN), device on athlete
-- [ ] One or more recorded jumps: IMU CSV (time, ax, ay, az, gx, gy, gz) + matching video clip + labelled height
-- [ ] Bias-vs-temperature data or plot
-- [ ] Confusion matrix + predicted-vs-actual height data/plot
-- [ ] CNN architecture summary (layers, window size)
-- [ ] Battery-life test result (hours) if available
-- [ ] Repo link (optional)
+| Source | Where | Use for |
+|---|---|---|
+| Codebase | `C:\Users\anshg\Desktop\volatyc` | Firmware, protocols, hardware notes, recorded data |
+| `docs/HARDWARE.md` | volatyc repo | Wearable parts, pin map, mounting frame, enclosure requirements; rig parts, power, operating limits |
+| `docs/PROTOCOLS.md` | volatyc repo | BLE packet format, status counters, sensor config |
+| `docs/JUMP_DETECTION.md` | volatyc repo | Candidate rules, take-off / landing / height method and its scores |
+| `firmware/wearable/` | volatyc repo | Pipeline: `i2c_bus` → `bmi088` → `orientation` → `imu_stream` → `ble_service`; config in `src/config.h` |
+| `firmware/pan_tilt_arm/` | volatyc repo | Teensy 4.1 rig firmware (FOC, watchdogs, faults) |
+| `apps/main/sessions/<id>/` | volatyc repo | Recorded sessions: `video.mp4`, `imu.csv`, `imu_packets.csv`, `events.jsonl`, `meta.json` (link counters) |
+| `apps/labelled_data/<id>/` | volatyc repo | `imu.npz` + `labels.json` with take-off / peak / landing markers |
+| `video/jump_explainer/out`, `video/jump_story/out` | volatyc repo | Existing rendered motion graphics (mp4 / gif / stills) |
+| Slide deck | Google Slides id `14h7OmAPOhiCPUMqr6-0BHpetylHTAoG3r0EEhL9Jwy4` | Schematic / PCB layout / assembled board images, rig and battery-pack CAD (exploded, assembled, cutaway) |
 
-## Questions for Ansh
-- [ ] Project name for the page? Answer:
-- [ ] Was this a class project, research, or personal? Team or solo? Answer:
-- [ ] Athlete privacy — OK to show faces/video? Answer:
-- [ ] Battery life numbers / device mass / dimensions? Answer:
-- [ ] Is there a V2 enclosure planned (mention in "next")? Answer:
-- [ ] Which sport/athletes (volleyball, basketball…)? Answer:
+## Facts verified from the codebase (2026-12-10)
+
+Use these exactly; anything else needs Ansh's confirmation.
+
+- **Wearable board:** custom PCB carrying a **Seeed XIAO ESP32C3** module (RISC-V, BLE 5) + **Bosch BMI088** IMU.
+  Describe it as "custom PCB built around a XIAO ESP32-C3 module", never as a bare-chip ESP32-C3 design.
+- **IMU bus:** I2C at 400 kHz (SDA GPIO6, SCL GPIO7). Accel 0x19, gyro 0x69.
+- **Sensor config (current firmware):** accel **±24 g at 400 Hz** (volleyball landings saturate ±6 g), gyro
+  **±2000 °/s at 1 kHz**. The resume says 500 Hz (older wearable): confirm which to show.
+- **On-device orientation:** Mahony filter in the body frame, learns gyro bias and |g| while still, quaternion sent with
+  every sample.
+- **Mounting:** back waistband over the sacrum, always. Body frame +X forward, +Y left, +Z up.
+- **BLE link:** MTU 247, 7.5-15 ms connection interval, 4 s supervision timeout. **10 samples per packet = 217 bytes**
+  (`seq:u16, t0_us:u32, n:u8` + 21 bytes per sample), **40 packets/s**, ~8.4 kB/s. A packet that doesn't fit the MTU is
+  dropped and counted, never truncated. Status characteristic every 1 s: packets sent / dropped, samples missed,
+  bus errors, die temperature, learned bias.
+- **Measured link health** (`meta.json` status, 11 sessions on firmware `dd554b9e`, 2026-11-29 to 2026-12-04; counters
+  are since power-on, not per session): **0-3 packets dropped per power-on; longest run 254,606 packets (~106 min) with 0
+  dropped.** About **0.15% of samples missed on the device side** in every run (cause unknown, ask).
+- **IMU-to-video sync:** fixed 20 ms IMU offset measured with a tap test (`imu_offset_s` in `meta.json`).
+- **Firmware testing:** each lib has native unit tests (`pio test -e native`), protocol has golden-byte tests on both
+  firmware and host side. BMI088 config is verified by read-back.
+- **Jump height (repo method, `modules/jumps/flight.py`):** h = g·T²/8. On 53 hand-marked jumps (7 sessions, older
+  wearable): all 53 found, 44 within 30 ms, **median flight-time error 14 ms**, **median height error 0.9 in**. The resume's
+  0.95 F1 / 2.5 cm / 200+ jumps / 6 athletes come from earlier work not in this repo: confirm the source before using.
+- **Camera rig:** Teensy 4.1, 2× CubeMars GL35 gimbal motors with 14-bit encoders, 2× SimpleFOC Mini v1.1, DJI Osmo
+  Action 5. **4S Li-ion pack (4 × 18650, 14.8 V nominal, 16.8 V full)**, 5 A blade fuse, buck regulator through a diode to
+  the Teensy VIN. FOC loop ~43 kHz, PWM 25 kHz. Verified tracking: pan at 200 °/s ≤0.35° error, tilt at 120-200 °/s
+  ≤0.47° error (camera mounted). Pan cables run through the 6 mm hollow shaft (no slip ring, ±175° window).
+- **Wearable battery:** listed as TBD in the repo. Get specs from Ansh.
+
+## Page rules
+
+- Section index stuck to the left edge (desktop), anchors per section, **number keys 1-7 jump to sections**.
+- Photos, CAD, SVG diagrams first. Max ~2 short lines of body text per block.
+- Plain hyphens, **no em dashes**, no hype words. First person only for parts Ansh personally did (team of 3:
+  Ansh Gupta, Enoch Sun, Jackson Slamowitz; ask in the hero session what Ansh owned).
+- No invented numbers. If something wasn't measured, say so.
+- Tokens and components from `DESIGN.md` only (Warm Graphite, no accent). Diagrams drawn in SVG with the same tokens.
+- Out of scope: big headline-number row, v1 vs v2 comparison, business / market / pricing, a "next steps" section.
+
+---
+
+## Sections
+
+### 0 · Hero ☐
+- Descriptive title (no product name), one-line subtitle, `TOOLS USED` chips, spec line.
+- One strong visual: photo of the wearable and the rig together, or one of them, or a render.
+- **No big numbers. No v1/v2.**
+- STEP 0 questions:
+  - [ ] Title and subtitle wording? Answer:
+  - [ ] Hero visual (which photo / render)? Answer:
+  - [ ] What did Ansh personally own (board, firmware, enclosure, rig, software, ML)? Answer:
+  - [ ] Athlete faces / gym video OK to show, or only Ansh? Answer:
+  - [ ] Tools list for the chips? Answer:
+  - [ ] Public GitHub link or keep private? Answer:
+
+### 1 · System at a glance ☐
+- SVG block diagram. Two data sources: **Camera (video)** and **IMU wearable (BLE)**, both pointing at the **Laptop**.
+- Inside the laptop: **Sync** (video aligned to IMU data) → **IMU metrics**: jump height, jump count, jump type, landing
+  impact, etc.
+- One short line under each block.
+- STEP 0 questions:
+  - [ ] Final list of metrics to name (height, count, type, landing impact, flight time, others)? Answer:
+  - [ ] Show the camera's pan-tilt control loop (laptop → rig) as a return arrow, or keep it to the two inputs? Answer:
+
+### 2 · The board ☐
+- Schematic, PCB layout, assembled board (images from the deck or KiCad exports).
+- Block diagram: BMI088 → I2C 400 kHz → XIAO ESP32-C3 → BLE, plus the battery / charging path.
+- "Why these parts" cards (e.g. BMI088: separate accel / gyro dies, ±24 g because landings saturate ±6 g;
+  XIAO ESP32-C3: BLE 5, small, native USB).
+- STEP 0 questions:
+  - [ ] KiCad schematic / layout / 3D images available, or pull from the slides? Answer:
+  - [ ] Board dimensions, layer count, anything hand-soldered (0402 / LGA)? Answer:
+  - [ ] Why each part was chosen (in Ansh's words)? Answer:
+  - [ ] Battery / charging circuit on the board? Answer:
+
+### 3 · Power ☐
+- **3a. Camera rig custom battery pack:** exploded, assembled and cutaway views (deck slide "CUSTOM BATTERY"),
+  cell configuration, capacity, protection (fuse, buck, diode), **battery life**.
+- **3b. Wearable battery (small block):** chemistry, capacity, charging, **battery life**.
+- STEP 0 questions:
+  - [ ] Rig pack: confirm 4S 18650 (14.8 V nominal), capacity in mAh / Wh, BMS or not? Answer:
+  - [ ] Rig "up to 12 hours": measured or calculated, and under what load? Answer:
+  - [ ] Wearable battery: chemistry, mAh, how it charges? Answer:
+  - [ ] Wearable battery life: measured or estimated, and how? Current draw if known? Answer:
+  - [ ] Battery-pack CAD images (exploded / assembled / cutaway) as files? Answer:
+
+### 4 · CAD ☐
+- **4a. IMU wearable:** exploded view with labelled parts (board, battery, housing, clip), short design notes from
+  the enclosure requirements (doesn't rotate or bounce on the waistband, survives dives, sweat-resistant, keyed so it
+  can't go on upside down, nothing blocking the antenna).
+- **4b. Camera rig:** exploded view with labelled parts (2 GL35 motors, Teensy, drivers, battery box, camera mount),
+  short design notes (cables through the hollow pan shaft, continuous tilt, payload balance).
+- Images or renders by default; 3D viewer only if there's time.
+- STEP 0 questions:
+  - [ ] Exploded-view images / renders, or Fusion files to render? Answer:
+  - [ ] Which parts to label on each? Answer:
+  - [ ] Enclosure material, print process, how it clips on, how it's sealed? Answer:
+  - [ ] Any drop / dive / sweat testing done? Answer:
+
+### 5 · Firmware + wireless link ☐
+- Firmware pipeline diagram: I2C bus → BMI088 driver (config verified by read-back) → on-device Mahony orientation →
+  packetizer → BLE GATT.
+- Drawn **217-byte packet** (seq, t0 timestamp, n, 10 × 21-byte samples).
+- Design choices: drop, never truncate; sequence numbers expose gaps; timestamps per packet; health counters every 1 s.
+- Measured delivery (see Facts). IMU-to-video sync (20 ms offset, tap test). Native unit tests + golden-byte tests.
+- STEP 0 questions:
+  - [ ] BLE dropouts / disconnects that were fixed, and what fixed them? Answer:
+  - [ ] Cause of the ~0.15% device-side sample misses, or list as a known issue? Answer:
+  - [ ] 400 Hz (current) or 500 Hz (resume)? Answer:
+  - [ ] Include the rig's USB serial protocol (CRC-16 frames, watchdogs, fault codes) here or keep this wearable-only? Answer:
+
+### 6 · From signal to jump ☐
+- One real IMU plot from `apps/labelled_data` (a marked jump): push → plunge at take-off → flight → landing peak,
+  then h = g·T²/8. Downsample to a small JSON.
+- Short results row.
+- STEP 0 questions:
+  - [ ] Which numbers: repo method (53 jumps, 14 ms median, 0.9 in median), resume (0.95 F1, 2.5 cm, 200+ jumps,
+        6 athletes), or both? Source of the resume numbers? Answer:
+  - [ ] Which jump to plot (session + time), and OK to show it? Answer:
+
+### 7 · Demonstration ☐
+- Full system working. Suggested: a recorded session's video (rig following an athlete) with the synced IMU trace
+  scrolling underneath and markers that pop at each jump (height, type), built from `apps/main/sessions/<id>/`.
+  Fallback: a plain video clip.
+- STEP 0 questions:
+  - [ ] Synced video + trace, or plain clip? Answer:
+  - [ ] Which session (best jumps, OK to show)? Answer:
+  - [ ] Clip length? Answer:
+
+---
 
 ## Done when
-- [ ] PCB + enclosure model with exploded view and hotspots
-- [ ] At least the DSP chart and the jump demo use real recorded data
-- [ ] All metrics match résumé/Ansh; reduced-motion + mobile OK; perf budget
-- [ ] README status + answers recorded
+- [ ] All 8 sections (0-7) built and ticked above, answers recorded
+- [ ] Section index + number-key jumps work
+- [ ] Every number traces to the Facts list or an answer here
+- [ ] Desktop + mobile + reduced-motion checked, `npm run build` passes
+- [ ] README status table updated
