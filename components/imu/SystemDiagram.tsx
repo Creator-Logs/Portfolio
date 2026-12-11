@@ -233,7 +233,8 @@ export function SystemDiagram() {
           per-jump metrics.
         </p>
       </div>
-      <div ref={ref} className="mt-14 md:mt-20">
+      {/* Diagram only: pulled out past the page padding to a 16px edge on desktop (Ansh, 2026-12-10). */}
+      <div ref={ref} className="mt-14 md:mt-20 md:-mx-[calc(var(--pad-x)-16px)]">
         <Desktop drawn={seen || reduced} />
         <Mobile />
       </div>
