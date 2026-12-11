@@ -174,7 +174,6 @@ export const rigCad = {
     w: 1337,
     h: 961,
     alt: "Exploded render of the camera rig beside the assembled rig with the camera mounted",
-    caption: "Exploded and assembled · Fusion 360",
   },
   // Callouts: position on the render in % (x, y), numbered in the part list. The specs live on their parts
   // (Ansh, 2026-12-10: no separate spec table here, it left dead space and repeated the list).

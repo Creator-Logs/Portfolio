@@ -172,10 +172,13 @@ Use these exactly; anything else needs Ansh's confirmation.
         `rig-pack-{exploded,assembled,cutaway}.webp`. The slide says "up to 12 hours"; the page uses the calculated 10 h.
 - Built: `components/imu/PowerSection.tsx`, copy in `content/imu-wearable.ts` (`power`).
 
+**Order changed (Ansh, 2026-12-10): CAD (camera rig) is now section 03 and Power 04 on the page.** Headings
+below keep their original plan numbers.
+
 ### 4 · CAD ◐ (4b camera rig built 2026-12-10; 4a wearable deferred by Ansh)
 - **4b (built):** light section. Header: title + one intro line (no spec table: Ansh disliked the dead space it
   left under the title; the specs moved onto their parts in the list). Ansh's "render 1" (exploded + assembled in
-  one white-backed frame, multiplied onto the ground) with 7 numbered callouts and the part list beside it.
+  one white-backed frame, multiplied onto the ground) with 7 numbered callouts and the part list beside it. No caption.
 - **4a (not built):** Ansh, 2026-12-10: "Just do 4B right now. Don't do any wearable CAD right now." Plan when it comes
   back: Cycles exploded render from the wearable CAD (`assets-src/trinkets/raw/imu.glb`, parts separate) with the
   same callouts. Note: that CAD still has an ST VL53L1X part on the PCB that isn't on the schematic: ask before showing.

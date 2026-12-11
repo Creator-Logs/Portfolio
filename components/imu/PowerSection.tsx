@@ -152,7 +152,7 @@ export function PowerSection() {
   return (
     <section id="power" className="px-page scroll-mt-16 py-24 md:py-32" aria-label="Power">
       <div className="grid gap-6 md:grid-cols-16 md:gap-x-6">
-        <ChapterHeader number="03" eyebrow="Power" lines={["Custom battery pack.", "10 hours per charge."]} accentLast className="md:col-span-8" />
+        <ChapterHeader number="04" eyebrow="Power" lines={["Custom battery pack.", "10 hours per charge."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
           <p className="type-body1 max-w-[40ch] text-cream-dim">{p.intro}</p>
           <SpecTable rows={p.specs} className="mt-8" />

@@ -10,7 +10,7 @@ export function RigCadSection() {
   return (
     <section id="cad" data-nav-theme="light" className="tone-light px-page scroll-mt-16 py-24 md:py-32" aria-label="CAD: camera rig">
       <div className="grid gap-6 md:grid-cols-16 md:gap-x-6">
-        <ChapterHeader number="04" eyebrow="CAD · Camera rig" lines={["Pan-tilt rig.", "Printed in CF-PC."]} accentLast className="md:col-span-8" />
+        <ChapterHeader number="03" eyebrow="CAD · Camera rig" lines={["Pan-tilt rig.", "Printed in CF-PC."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
           <p className="type-body1 max-w-[40ch] text-cream-dim">{c.intro}</p>
         </div>
@@ -31,7 +31,6 @@ export function RigCadSection() {
               </span>
             ))}
           </div>
-          <figcaption className="type-label mt-3 text-grey-brown">{c.render.caption}</figcaption>
         </figure>
 
         <ol className="md:col-span-5 md:col-start-12" aria-label="Parts">

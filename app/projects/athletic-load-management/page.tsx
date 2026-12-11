@@ -20,8 +20,8 @@ export default function ImuWearablePage() {
       <ImuHero />
       <SystemDiagram />
       <BoardSection />
-      <PowerSection />
       <RigCadSection />
+      <PowerSection />
       <NextProject slug="steering-wheel" />
     </main>
   );
