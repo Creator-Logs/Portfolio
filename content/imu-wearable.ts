@@ -207,24 +207,9 @@ export const jump = {
   trace: "/project_media/athletic-load-management/jump-trace.json",
   // Timeline layout (Ansh, 2026-12-11, after the scroll story): video + live readouts, then one shared timeline
   // (filmstrip, phase-banded vertical acceleration, slider with snap points). Plays itself while idle. Units stay in
-  // g (Ansh: no "× body weight"). The orientation step and the rules live in two "under the hood" cards.
+  // g (Ansh: no "× body weight"). No technical cards underneath (removed by Ansh); only the results.
   strip: { src: "/project_media/athletic-load-management/jump-strip.webp", n: 9 }, // 9 frames at (i + 0.5) × 0.3 s
   snaps: ["Push", "Take-off", "In the air", "Landing"],
-  hood: [
-    {
-      title: "Straightening the signal",
-      line: "The sensor tilts with my body, so every reading is rotated by the sensor's own orientation into true vertical first. The rotated readings match the logged vertical signal (correlation 1.0).",
-    },
-    {
-      title: "How it finds the jump",
-      rules: [
-        "Push: a push longer than a running step",
-        "Take-off: the signal drops through 0 g",
-        "Landing: the biggest hit after take-off",
-        "Height: h = g·T² / 8 from the air time T",
-      ],
-    },
-  ],
   results: {
     title: "Tested on an athlete it never saw",
     line: "Leave one athlete out: thresholds tuned on three athletes (30 jumps), then scored on a fourth athlete's 23 hand-marked jumps.",

@@ -207,14 +207,13 @@ below keep their original plan numbers.
 - History: v1 looping video + two-trace plot + scrubber, v2 scroll story: both too confusing for a layman (Ansh).
 - **v3 (current), planned with Ansh 2026-12-11:** the body and the signal share ONE time axis, so the link is seen,
   not explained. Top: video (phase pill) + live readouts (phase, vertical acceleration in g, air time stopwatch,
-  jump height) and, after landing, the plain-language height: "Up and down take the same time, so I fell for 0.35 s.
-  Falling for 0.35 s drops 60 cm." Below: one timeline (filmstrip of 9 frames at their times
+  jump height) and, after landing, the physics with the numbers: h = g·T² / 8 = 9.81 m/s² × (0.70 s)² / 8 = 60 cm
+  (Ansh replaced the plain-language sentence with the equation). Below: one timeline (filmstrip of 9 frames at their times
   `jump-strip.webp`, the vertical acceleration with labelled phase bands Run-up / Push / In the air / Landing, one
   playhead through both) + a slider with snap buttons (Push, Take-off, In the air, Landing). Plays itself at half
   speed while idle and on screen; any touch hands control to the visitor, resumes after 6 s idle. Units stay in g
-  (Ansh: no "× body weight"). Fits one laptop screen (1470×755). Engineering underneath in two "under the hood" cards:
-  straightening the signal (3 tilted axes -> true vertical mini plots; rotated readings match the logged vertical,
-  corr 1.0) and the four detection rules. Reduced motion: no self-play, parked mid-air.
+  (Ansh: no "× body weight"). Fits one laptop screen (1470×755). The "under the hood" cards (straightening the signal,
+  detection rules) were removed by Ansh: only the evaluation metrics follow. Reduced motion: no self-play, parked mid-air.
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
 - STEP 0 questions:
   - [x] Which numbers? Answer (Ansh, 2026-12-11): repo numbers only, never the resume's; run a leave-one-athlete-out

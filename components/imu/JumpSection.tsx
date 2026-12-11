@@ -11,7 +11,8 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 // vertical acceleration, air time, height). Below, one timeline: a filmstrip of frames at their times, the vertical
 // acceleration with labelled phase bands, and a slider with snap points; one playhead runs through all of it.
 // It plays itself (half speed, looping) while idle and on screen; any touch hands control to the visitor, and it
-// resumes after a few idle seconds. Underneath: two "under the hood" cards, then the held-out athlete results.
+// resumes after a few idle seconds. After landing the readouts show the physics (h = g·T²/8 with the numbers).
+// Underneath: only the held-out athlete results (Ansh, 2026-12-11: technical cards removed).
 
 type Trace = {
   duration: number;
@@ -139,38 +140,6 @@ function Filmstrip({ tr, now }: { tr: Trace; now: number }) {
   );
 }
 
-// ---- under the hood: straightening the signal (three tilted axes -> one vertical line) ------------------------------
-function Straighten({ tr }: { tr: Trace }) {
-  const W = 200;
-  const H = 90;
-  const mk = (v: number[]) =>
-    v
-      .filter((_, i) => i % 3 === 0)
-      .map((g, i, a) => `${i ? "L" : "M"}${((i / (a.length - 1)) * W).toFixed(1)} ${(8 + ((GMAX - Math.max(GMIN, Math.min(GMAX, g))) / (GMAX - GMIN)) * (H - 16)).toFixed(1)}`)
-      .join("");
-  return (
-    <div className="mt-5 flex items-center gap-3">
-      <div className="w-2/5">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
-          <path d={mk(tr.ax)} fill="none" className="stroke-grey-brown" strokeWidth={1.2} strokeDasharray="5 3" />
-          <path d={mk(tr.ay)} fill="none" className="stroke-cream-dim" strokeWidth={1.2} strokeDasharray="2 3" />
-          <path d={mk(tr.az)} fill="none" className="stroke-cream-dim" strokeWidth={1.4} />
-        </svg>
-        <p className="type-label mt-1 text-grey-brown">Sensor axes (tilted)</p>
-      </div>
-      <span className="type-label text-grey-brown" aria-hidden>
-        →
-      </span>
-      <div className="w-2/5">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full" aria-hidden>
-          <path d={mk(tr.vert)} fill="none" className="stroke-cream" strokeWidth={2} />
-        </svg>
-        <p className="type-label mt-1 text-grey-brown">True vertical</p>
-      </div>
-    </div>
-  );
-}
-
 export function JumpSection() {
   const tr = useTrace();
   const reduced = useReducedMotion();
@@ -253,7 +222,7 @@ export function JumpSection() {
   const air = e ? Math.max(0, Math.min(now, e.landing) - e.takeoff) : 0;
   const landed = e ? now >= e.landing : false;
   const cm = tr ? Math.round(tr.height_m * 100) : 0;
-  const half = tr ? tr.flight_s / 2 : 0;
+  const T = tr ? tr.flight_s : 0;
   const snaps = tr ? snapTimes(tr) : {};
   const pct = (t: number) => (tr ? `${(t / tr.duration) * 100}%` : "0%");
 
@@ -302,7 +271,9 @@ export function JumpSection() {
               <dd className="type-h3 mt-1 normal-case">{landed ? `${cm} cm` : "–"}</dd>
             </div>
             <p className={`type-body2 col-span-2 pt-3 text-cream-dim transition-opacity duration-300 ${landed ? "opacity-100" : "opacity-0 max-md:hidden"}`}>
-              {`Up and down take the same time, so I fell for ${half.toFixed(2)} s. Falling for ${half.toFixed(2)} s drops ${cm} cm.`}
+              <span className="type-body1 font-mono text-cream">
+                h = g·T² / 8 = 9.81 m/s² × ({T.toFixed(2)} s)² / 8 = {cm} cm
+              </span>
             </p>
           </dl>
         </div>
@@ -350,28 +321,6 @@ export function JumpSection() {
             </div>
           </div>
         )}
-      </div>
-
-      {/* Under the hood */}
-      <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-2 md:gap-6">
-        {j.hood.map((c) => (
-          <div key={c.title} className="rounded-xl border border-brown bg-ink-2 p-6">
-            <p className="type-label text-grey-brown">Under the hood</p>
-            <p className="type-h4 mt-2">{c.title}</p>
-            {c.line && <p className="type-body2 mt-3 text-cream-dim">{c.line}</p>}
-            {c.line && tr && <Straighten tr={tr} />}
-            {c.rules && (
-              <ol className="mt-3">
-                {c.rules.map((r, i) => (
-                  <li key={r} className="rule-dotted type-body2 flex gap-3 py-2 text-cream-dim">
-                    <span className="type-label pt-[0.2em] text-grey-brown">{String(i + 1).padStart(2, "0")}</span>
-                    {r}
-                  </li>
-                ))}
-              </ol>
-            )}
-          </div>
-        ))}
       </div>
 
       <div className="mt-16 grid gap-6 md:mt-24 md:grid-cols-16 md:gap-x-6">
