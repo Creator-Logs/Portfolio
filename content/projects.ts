@@ -33,7 +33,7 @@ const list: Project[] = [
     period: "Aug 2025 – Apr 2026",
     tools: [{ name: "PTC Creo", logo: "/logos/Creo.svg" }, { name: "Ansys", logo: "/logos/Ansys.svg" }],
     specLine: "Carbon-fiber baseplate · SLS enclosure · Min FoS 3.7",
-    poster: "/project_media/steering-wheel/render.webp",
+    poster: "/project_media/landing/renders/steering-wheel.webp", // same transparent render as the hero
   },
   {
     slug: "3d-printer",
@@ -44,7 +44,7 @@ const list: Project[] = [
     period: "Summer 2025",
     tools: [{ name: "Fusion 360", logo: "/logos/Fusion360.svg" }, { name: "Blender", logo: "/logos/Blender.svg" }],
     specLine: "Core-XY · 200 × 185 × 160 mm · Fusion 360",
-    poster: "/project_media/3d-printer/render.webp",
+    poster: "/project_media/landing/renders/3d-printer.webp",
   },
   {
     slug: "athletic-load-management",
@@ -55,7 +55,7 @@ const list: Project[] = [
     period: "Jan – May 2026",
     tools: [{ name: "KiCad" }, { name: "C++" }, { name: "Python" }, { name: "PyTorch" }],
     specLine: "Custom PCB · 500 Hz · 1D CNN · 2.5 cm mean error",
-    poster: "/project_media/imu-wearable/render.webp",
+    poster: "/project_media/landing/renders/jump-load.webp",
   },
 ];
 

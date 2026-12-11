@@ -11,7 +11,7 @@ import { projects, type Project } from "@/content/projects";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 
 // Selected works (landing.md §4): Badge Factory chapter rows, one per project, dotted rules between.
-// Media is a still: a light-studio Cycles product render (scripts/renders/) or, for software, a
+// Media is a still: the same transparent part render as the hero (scripts/renders/hero.sh), or, for software, a
 // screenshot; hover only zooms it slightly (Ansh: no live 3D in the list). A bottom progress counter
 // tracks the row.
 
@@ -95,24 +95,24 @@ export function SelectedWorks() {
 }
 
 function RowMedia({ project }: { project: Project }) {
-  // Product renders sit on a light studio sweep: the box carries the same cream so object-cover crops blend.
-  const box = "order-1 relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-brown md:order-none";
+  // Same transparent floating renders as the hero (Ansh): no tile, the part sits straight on the section.
+  const box = "order-1 relative aspect-[4/3] w-full md:order-none";
   if (!project.poster) {
     return (
-      <div className={`${box} grid place-items-center bg-ink-2`}>
+      <div className={`${box} grid place-items-center rounded-xl border border-brown bg-ink-2`}>
         <span className="type-label text-grey-brown">Media coming soon</span>
       </div>
     );
   }
   return (
-    <div className={`${box} bg-studio-warm`}>
+    <div className={box}>
       <Image
         src={project.poster}
         alt={project.title}
         fill
         quality={90}
         sizes="(max-width: 767px) 100vw, 20rem"
-        className={`object-cover transition-transform duration-500 ease-out-expo md:group-hover:scale-[1.03]`}
+        className="object-contain p-2 drop-shadow-[0_18px_22px_rgba(21,19,17,0.2)] transition-transform duration-500 ease-out-expo md:group-hover:scale-[1.04]"
       />
     </div>
   );

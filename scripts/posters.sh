@@ -2,7 +2,7 @@
 # Landing poster stills (LCP, reduced motion, no-WebGL, context loss), captured from the live scenes so the
 # poster -> 3D crossfade is seamless (3D_GUIDE §1.4). The site must be running (BASE, default :3000);
 # ?poster[=showcase] renders at the screenshot's full DPR with the page DOM hidden (SceneRoot / globals.css).
-#   scripts/posters.sh            -> public/project_media/landing/{hero,hero-mobile,showcase}.webp
+#   scripts/posters.sh            -> public/project_media/landing/showcase.webp (the hero has no 3D since 2026-12-10)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 base="${BASE:-http://localhost:3000}"
@@ -17,8 +17,6 @@ shot() { # name device viewport query
     "$tmp/$1.png" "$out/$1.webp"
   "$py" -I -c "import sys; from PIL import Image; print(sys.argv[1], Image.open(sys.argv[1]).size)" "$out/$1.webp"
 }
-shot hero "Desktop Chrome HiDPI" "1440,900" "poster=hero"          # 2880 x 1800
-shot hero-mobile "Galaxy S8" "390,844" "poster=hero"               # 1170 x 2532 (a DPR-3 Chromium phone)
 shot showcase "Desktop Chrome HiDPI" "1440,900" "poster=showcase"  # 2880 x 1800
 rm -rf "$tmp"
 rm -rf .next/cache/images .next/dev/cache/images  # the image optimizer caches by URL for 4 h (dev: .next/dev); same-name posters would stay stale
