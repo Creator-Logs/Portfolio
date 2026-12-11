@@ -203,16 +203,18 @@ below keep their original plan numbers.
   - [x] 400 Hz (current) or 500 Hz (resume)? Answer: 400 Hz accel / 1 kHz gyro, the firmware values (answered in §2).
   - [ ] Include the rig's USB serial protocol (CRC-16 frames, watchdogs, fault codes) here or keep this wearable-only? Answer:
 
-### 6 · From signal to jump ☑ (built 2026-12-11; page section 05; rebuilt as a scroll story the same day)
-- Ansh found the first version (looping video + two-trace plot + scrubber) confusing for a layman and asked for a
-  scroll-through: first how the IMU's acceleration becomes vertical acceleration, then the steps on the vertical
-  acceleration only. Built as a sticky stage (video + chart; phones: pinned under the nav with the step text) beside
-  8 scrolling steps. Each step plays the clip forward at half speed to its moment and freezes (scrolling back jumps).
-  1. Sensor axes (X/Y/Z traces) 2. Tilt (gizmo driven by the logged body->world quaternion) 3. Rotate into the room
-  (axes fade, vertical draws; 1 g standing / 0 g weightless labels) 4. Push (6.7 g) 5. Take-off 6. In the air
-  (stopwatch, frozen mid-flight) 7. Landing (5.8 g, stopwatch stops at 0.70 s) 8. Height (60 cm + ruler).
-  Verified: sensor acceleration rotated by its quaternion reproduces the logged vertical (corr 1.0, rms 0.06 m/s²).
-  The play/pause, step buttons and playhead slider of the first version were removed with it.
+### 6 · From signal to jump ☑ (built 2026-12-11; page section 05; third layout)
+- History: v1 looping video + two-trace plot + scrubber, v2 scroll story: both too confusing for a layman (Ansh).
+- **v3 (current), planned with Ansh 2026-12-11:** the body and the signal share ONE time axis, so the link is seen,
+  not explained. Top: video (phase pill) + live readouts (phase, vertical acceleration in g, air time stopwatch,
+  jump height) and, after landing, the plain-language height: "Up and down take the same time, so I fell for 0.35 s.
+  Falling for 0.35 s drops 60 cm." Below: one timeline (filmstrip of 9 frames at their times
+  `jump-strip.webp`, the vertical acceleration with labelled phase bands Run-up / Push / In the air / Landing, one
+  playhead through both) + a slider with snap buttons (Push, Take-off, In the air, Landing). Plays itself at half
+  speed while idle and on screen; any touch hands control to the visitor, resumes after 6 s idle. Units stay in g
+  (Ansh: no "× body weight"). Fits one laptop screen (1470×755). Engineering underneath in two "under the hood" cards:
+  straightening the signal (3 tilted axes -> true vertical mini plots; rotated readings match the logged vertical,
+  corr 1.0) and the four detection rules. Reduced motion: no self-play, parked mid-air.
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
 - STEP 0 questions:
   - [x] Which numbers? Answer (Ansh, 2026-12-11): repo numbers only, never the resume's; run a leave-one-athlete-out
