@@ -9,7 +9,9 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 // §6 From signal to jump (imu-jump-wearable.md; page section 05): light section. One of Ansh's jumps loops at half
 // speed; the video's clock drives the plot: the IMU trace draws up to the playhead, and the detector's steps (push,
 // take-off, free fall, landing, height) appear as the playhead reaches the moments flight.py found. Below, the
-// leave-one-athlete-out results. Reduced motion: no autoplay, the finished plot with every step shown.
+// leave-one-athlete-out results. Visitors can pause on any phase: Play/Pause on the video, click a step (seeks to it
+// and pauses), or drag across the plot to scrub; phones step with ‹ ›. Reduced motion: no autoplay, the finished plot
+// until they interact.
 
 type Trace = {
   duration: number;
@@ -45,7 +47,7 @@ function useTrace() {
   return trace;
 }
 
-function Plot({ tr, now, W }: { tr: Trace; now: number; W: number }) {
+function Plot({ tr, now, W, onSeek }: { tr: Trace; now: number; W: number; onSeek: (t: number) => void }) {
   const x = (t: number) => PAD.l + (t / tr.duration) * (W - PAD.l - PAD.r);
   const y = (g: number) => PAD.t + ((GMAX - g) / (GMAX - GMIN)) * (H - PAD.t - PAD.b);
   const paths = useMemo(() => {
@@ -61,7 +63,22 @@ function Plot({ tr, now, W }: { tr: Trace; now: number; W: number }) {
   const h = Math.round(tr.height_m * 100);
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`IMU trace of the jump. The up-axis acceleration pushes, then plunges through 0 g at take-off; the body is in free fall for ${T} s; the landing is the largest acceleration peak. Height = g T squared over 8 = ${h} cm.`}>
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      className="w-full cursor-ew-resize touch-pan-y select-none"
+      onPointerDown={(ev) => {
+        const el = ev.currentTarget;
+        const seek = (cx: number) => {
+          const r = el.getBoundingClientRect();
+          const vx = ((cx - r.left) / r.width) * W;
+          onSeek(Math.max(0, Math.min(tr.duration - 0.01, ((vx - PAD.l) / (W - PAD.l - PAD.r)) * tr.duration)));
+        };
+        seek(ev.clientX);
+        el.setPointerCapture(ev.pointerId);
+        el.onpointermove = (m) => seek(m.clientX);
+        el.onpointerup = el.onpointercancel = () => (el.onpointermove = null);
+      }}
+      role="img" aria-label={`IMU trace of the jump. The up-axis acceleration pushes, then plunges through 0 g at take-off; the body is in free fall for ${T} s; the landing is the largest acceleration peak. Height = g T squared over 8 = ${h} cm.`}>
       <defs>
         <clipPath id="jump-reveal">
           <rect x={0} y={0} width={px} height={H} />
@@ -91,8 +108,11 @@ function Plot({ tr, now, W }: { tr: Trace; now: number; W: number }) {
           PUSH
         </text>
       </g>
+      {/* The flight band grows from take-off with the playhead; its T label arrives with the landing. */}
+      {now > e.takeoff && (
+        <rect x={x(e.takeoff)} y={PAD.t} width={x(Math.min(now, e.landing)) - x(e.takeoff)} height={H - PAD.t - PAD.b} className="fill-cream" opacity={0.1} />
+      )}
       <g style={show(e.landing)}>
-        <rect x={x(e.takeoff)} y={PAD.t} width={x(e.landing) - x(e.takeoff)} height={H - PAD.t - PAD.b} className="fill-cream" opacity={0.1} />
         <text x={(x(e.takeoff) + x(e.landing)) / 2} y={PAD.t - 10} textAnchor="middle" className="fill-cream font-mono" fontSize={12} letterSpacing="0.04em">
           {W < W_WIDE ? "FLIGHT" : `FLIGHT · T = ${T} s`}
         </text>
@@ -143,8 +163,11 @@ export function JumpSection() {
   const reduced = useReducedMotion();
   const video = useRef<HTMLVideoElement>(null);
   const box = useRef<HTMLDivElement>(null);
+  const held = useRef(false); // the visitor paused it: don't auto-resume on scroll
   const [now, setNow] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [paused, setPaused] = useState(true);
+  const [touched, setTouched] = useState(false); // reduced motion: show the finished plot until they interact
+  const [selected, setSelected] = useState<number | null>(null);
   const [narrow, setNarrow] = useState(false);
 
   useEffect(() => {
@@ -155,54 +178,80 @@ export function JumpSection() {
     return () => mq.removeEventListener("change", on);
   }, []);
 
-  // The video's clock drives everything. Play only while on screen; reduced motion: no autoplay, finished plot.
+  // The video's clock drives everything: read it every frame (cheap; also while paused, so seeking redraws).
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    let raf = 0;
+    let last = -1;
+    const tick = () => {
+      if (v.currentTime !== last) setNow((last = v.currentTime));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const sync = () => setPaused(v.paused);
+    v.addEventListener("play", sync);
+    v.addEventListener("pause", sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      v.removeEventListener("play", sync);
+      v.removeEventListener("pause", sync);
+    };
+  }, []);
+
+  // Plays only while on screen, unless the visitor paused it. Reduced motion: never autoplays.
   useEffect(() => {
     const v = video.current;
     const el = box.current;
-    if (!v || !el) return;
-    if (reduced) {
-      v.pause();
-      setPaused(true);
-      return;
-    }
-    let raf = 0;
-    const tick = () => {
-      setNow(v.currentTime);
-      raf = requestAnimationFrame(tick);
-    };
+    if (!v || !el || reduced) return;
     const io = new IntersectionObserver(([en]) => {
-      if (en.isIntersecting) {
+      if (en.isIntersecting && !held.current) {
         v.playbackRate = RATE;
-        v.play().then(() => setPaused(false)).catch(() => setPaused(true));
-        raf = requestAnimationFrame(tick);
-      } else {
-        v.pause();
-        cancelAnimationFrame(raf);
-      }
+        v.play().catch(() => {});
+      } else if (!en.isIntersecting) v.pause();
     }, { threshold: 0.3 });
     io.observe(el);
-    return () => {
-      io.disconnect();
-      cancelAnimationFrame(raf);
-    };
+    return () => io.disconnect();
   }, [reduced]);
 
-  const play = () => {
-    const v = video.current;
-    if (!v) return;
-    v.playbackRate = RATE;
-    v.play().then(() => setPaused(false)).catch(() => {});
-    const tick = () => {
-      setNow(v.currentTime);
-      if (!v.paused) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  };
-
-  const shown = reduced && paused ? Infinity : now;
   const at = (k: string) =>
     !tr ? Infinity : k === "start" ? 0 : k === "result" ? tr.events.landing + 0.12 : tr.events[k as keyof Trace["events"]];
-  const active = j.steps.reduce((acc, s, i) => (shown >= at(s.at) ? i : acc), 0);
+  // Where a step's button seeks to: just past its moment, so its marker is drawn.
+  const seekAt = (i: number) => {
+    const k = j.steps[i].at;
+    return k === "start" ? 0.6 : at(k) + (k === "result" ? 0.1 : j.steps[i].title === "Landing" ? 0.05 : 0.03);
+  };
+
+  const pauseAt = (t: number, step: number | null) => {
+    const v = video.current;
+    if (!v) return;
+    held.current = true;
+    setTouched(true);
+    setSelected(step);
+    v.pause();
+    v.currentTime = t;
+    setNow(t);
+  };
+  const toggle = () => {
+    const v = video.current;
+    if (!v) return;
+    setTouched(true);
+    if (v.paused) {
+      held.current = false;
+      setSelected(null);
+      v.playbackRate = RATE;
+      v.play().catch(() => {});
+    } else {
+      held.current = true;
+      v.pause();
+    }
+  };
+  const goTo = (i: number) => pauseAt(seekAt(i), i);
+
+  const shown = reduced && !touched ? Infinity : now;
+  const reached = j.steps.reduce((acc, s, i) => (shown >= at(s.at) ? i : acc), 0);
+  const active = selected ?? reached;
+  const step = j.steps[active];
 
   return (
     <section id="jump" data-nav-theme="light" className="tone-light px-page scroll-mt-16 py-24 md:py-32" aria-label="From signal to jump">
@@ -226,35 +275,60 @@ export function JumpSection() {
             <source src={j.video.mp4} type="video/mp4" />
             <source src={j.video.webm} type="video/webm" />
           </video>
-          {paused && (
-            <button type="button" onClick={play} className="type-label absolute bottom-3 left-3 rounded-full bg-cream px-4 py-2 text-ink">
-              Play
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={toggle}
+            className="type-label absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-cream px-4 py-2 text-ink"
+            aria-label={paused ? "Play the jump" : "Pause the jump"}
+          >
+            <span aria-hidden>{paused ? "▶" : "❚❚"}</span>
+            {paused ? "Play" : "Pause"}
+          </button>
         </div>
-        <div className="md:col-span-9">{tr && <Plot tr={tr} now={shown} W={narrow ? W_NARROW : W_WIDE} />}</div>
+        <div className="md:col-span-9">
+          {tr && <Plot tr={tr} now={shown} W={narrow ? W_NARROW : W_WIDE} onSeek={(t) => pauseAt(t, null)} />}
+          <p className="type-label mt-2 text-grey-brown max-md:hidden">Click a step or drag across the plot to pause on any moment.</p>
+        </div>
       </div>
 
-      {/* Phones: only the current step, as a caption under the plot. */}
-      <div className="rule-dotted mt-6 py-4 md:hidden" aria-live="off">
-        <p className="type-label text-grey-brown">
-          {String(active + 1).padStart(2, "0")} · {up(j.steps[active].title)}
-        </p>
-        <p className="type-body2 mt-2 text-cream-dim">{j.steps[active].line}</p>
+      {/* Phones: only the current step, as a caption with previous / next. */}
+      <div className="rule-dotted mt-6 flex items-start gap-3 py-4 md:hidden">
+        <div className="min-w-0 flex-1">
+          <p className="type-label text-grey-brown">
+            {String(active + 1).padStart(2, "0")} · {up(step.title)}
+          </p>
+          <p className="type-body2 mt-2 text-cream-dim">{step.line}</p>
+        </div>
+        <div className="flex shrink-0 gap-2">
+          {[-1, 1].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => goTo((active + d + j.steps.length) % j.steps.length)}
+              className="type-label flex size-10 items-center justify-center rounded-full border border-brown text-cream"
+              aria-label={d < 0 ? "Previous step" : "Next step"}
+            >
+              {d < 0 ? "‹" : "›"}
+            </button>
+          ))}
+        </div>
       </div>
 
       <ol className="mt-10 grid gap-x-6 max-md:hidden md:grid-cols-6">
         {j.steps.map((s, i) => {
           const on = shown >= at(s.at);
           return (
-            <li
-              key={s.title}
-              className={`border-t py-4 transition-colors duration-300 ${i === active ? "border-cream" : "border-brown"} ${on ? "" : "opacity-40"}`}
-            >
-              <p className="type-label text-grey-brown">
-                {String(i + 1).padStart(2, "0")} · {up(s.title)}
-              </p>
-              <p className="type-body2 mt-2 text-cream-dim">{s.line}</p>
+            <li key={s.title}>
+              <button
+                type="button"
+                onClick={() => goTo(i)}
+                className={`block w-full border-t py-4 text-left transition-[opacity,border-color] duration-300 hover:opacity-100 ${i === active ? "border-cream" : "border-brown"} ${on ? "" : "opacity-40"}`}
+              >
+                <span className="type-label block text-grey-brown">
+                  {String(i + 1).padStart(2, "0")} · {up(s.title)}
+                </span>
+                <span className="type-body2 mt-2 block text-cream-dim">{s.line}</span>
+              </button>
             </li>
           );
         })}

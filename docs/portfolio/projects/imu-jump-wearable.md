@@ -208,7 +208,9 @@ below keep their original plan numbers.
   video's clock drives an SVG plot of the up axis and |a| (flight.py's 50 Hz zero-phase filter, 200 Hz for the web):
   the trace draws to the playhead and the detector's steps appear as it reaches them (push, take-off, free fall,
   landing, height h = g·T²/8 = 60 cm, T = 0.70 s). Six step captions under it (phones: only the current one).
-  Reduced motion: no autoplay, finished plot, Play pill.
+  Pausing on a phase (Ansh asked, 2026-12-11): Play/Pause pill on the video, click a step (seeks just past its
+  moment and pauses), drag across the plot to scrub; phones get ‹ › on the step caption. The flight band grows with
+  the playhead. Reduced motion: no autoplay, finished plot until the visitor interacts.
 - Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
 - STEP 0 questions:
   - [x] Which numbers? Answer (Ansh, 2026-12-11): repo numbers only, never the resume's; run a leave-one-athlete-out
