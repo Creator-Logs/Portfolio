@@ -149,7 +149,7 @@ export const power = {
     drivers: { title: "Motor drivers", line: "2× SimpleFOC Mini", img: rigImg("part-simplefoc-mini", 560, 424) },
     motors: { title: "Gimbal motors", line: "Pan + tilt", img: rigImg("part-gl35", 560, 508) },
     buck: { title: "Buck converter", line: "Steps down the pack", img: rigImg("part-buck", 560, 413) },
-    teensy: { title: "Teensy 4.1", line: "Runs the FOC loop", img: rigImg("part-teensy", 560, 279) },
+    teensy: { title: "Teensy 4.1", line: "Controls the gimbal arm", img: rigImg("part-teensy", 560, 279) },
     links: { pack: "14.8 V", motor: "Motor supply", phases: "3-phase", logic: "Diode" },
   },
   cards: [
