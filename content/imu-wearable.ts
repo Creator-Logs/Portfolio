@@ -188,3 +188,40 @@ export const rigCad = {
   ],
 };
 
+
+// §6 From signal to jump (page section 05). Numbers: Ansh, 2026-12-11: "use numbers from the repo", run a
+// leave-one-athlete-out test with one athlete held out (not named on the page), no resume numbers.
+// LOAO (2026-12-11, volatyc flight.py, script kept in the portfolio docs): thresholds grid-searched on the other 3
+// athletes' 30 hand-marked jumps + 23 no-jump windows (false flights <= 15%), chosen setting scored on the held-out
+// athlete's 23 jumps: 23/23 found, 21/23 within 30 ms, median flight-time error 9.5 ms (p90 26 ms), median height
+// error 1.78 cm (0.70 in). The jump shown: Ansh, session 20260318-195138 at 274.62 s; detector T = 0.701 s,
+// h = 0.603 m (take-off 12 ms after the hand mark, landing 2 ms after). Trace + events from flight.py in
+// /project_media/athletic-load-management/jump-trace.json.
+export const jump = {
+  intro: "The detector finds take-off and landing in the lower-back IMU stream, then turns flight time into height. One of my jumps, at half speed:",
+  video: {
+    mp4: "/project_media/athletic-load-management/jump-clip.mp4",
+    webm: "/project_media/athletic-load-management/jump-clip.webm",
+    poster: "/project_media/athletic-load-management/jump-poster.webp",
+  },
+  trace: "/project_media/athletic-load-management/jump-trace.json",
+  // Each step lights up when the video reaches its event (keys into the trace's `events`).
+  steps: [
+    { at: "start", title: "Stream", line: "Up-axis acceleration and |a| from the lower back, 400 Hz." },
+    { at: "cross", title: "Push", line: "A push longer than a running step comes before every take-off." },
+    { at: "takeoff", title: "Take-off", line: "The up axis plunges through 0 g as the feet leave the floor." },
+    { at: "landing", title: "Free fall", line: "Vertical acceleration averages near 0 g between the two." },
+    { at: "landing", title: "Landing", line: "The largest |a| peak after take-off, timed where it rises through 1 g." },
+    { at: "result", title: "Height", line: "h = g·T² / 8 from the flight time T." },
+  ],
+  results: {
+    title: "Tested on an athlete it never saw",
+    line: "Leave one athlete out: thresholds tuned on three athletes (30 jumps), then scored on a fourth athlete's 23 hand-marked jumps.",
+    rows: [
+      { label: "Jumps found", value: "23 / 23" },
+      { label: "Within 30 ms", value: "21 / 23 flight times" },
+      { label: "Flight time", value: "9.5\u00a0ms median error" },
+      { label: "Height", value: "1.8\u00a0cm median error" },
+    ],
+  },
+};

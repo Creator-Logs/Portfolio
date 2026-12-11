@@ -203,14 +203,24 @@ below keep their original plan numbers.
   - [x] 400 Hz (current) or 500 Hz (resume)? Answer: 400 Hz accel / 1 kHz gyro, the firmware values (answered in §2).
   - [ ] Include the rig's USB serial protocol (CRC-16 frames, watchdogs, fault codes) here or keep this wearable-only? Answer:
 
-### 6 · From signal to jump ☐
-- One real IMU plot from `apps/labelled_data` (a marked jump): push → plunge at take-off → flight → landing peak,
-  then h = g·T²/8. Downsample to a small JSON.
-- Short results row.
+### 6 · From signal to jump ☑ (built 2026-12-11; page section 05)
+- Light section. One of Ansh's jumps (session 20260318-195138, 274.62 s, approach jump) loops at half speed; the
+  video's clock drives an SVG plot of the up axis and |a| (flight.py's 50 Hz zero-phase filter, 200 Hz for the web):
+  the trace draws to the playhead and the detector's steps appear as it reaches them (push, take-off, free fall,
+  landing, height h = g·T²/8 = 60 cm, T = 0.70 s). Six step captions under it (phones: only the current one).
+  Reduced motion: no autoplay, finished plot, Play pill.
+- Results: leave-one-athlete-out test, held-out athlete **not named on the page**.
 - STEP 0 questions:
-  - [ ] Which numbers: repo method (53 jumps, 14 ms median, 0.9 in median), resume (0.95 F1, 2.5 cm, 200+ jumps,
-        6 athletes), or both? Source of the resume numbers? Answer:
-  - [ ] Which jump to plot (session + time), and OK to show it? Answer:
+  - [x] Which numbers? Answer (Ansh, 2026-12-11): repo numbers only, never the resume's; run a leave-one-athlete-out
+        test with Harris Koo held out. Done with `scripts/media/loao_flight.py` (volatyc apps venv): flight.py's six
+        thresholds grid-searched on the other athletes (Ansh 19, Dylan 6, Rohan 5 = 30 jumps) + 23 no-jump windows
+        (false flights <= 15%), then scored on Harris's 23 jumps: **23/23 found, 21/23 within 30 ms, median
+        flight-time error 9.5 ms (p90 26 ms), median height error 1.78 cm (0.70 in)**. Chosen setting: PUSH_G 1.25
+        (repo 1.5), ONSET_MAX_S 0.08 (repo 0.12), rest as the repo. (Repo defaults on Harris, for reference: 22/23
+        within 30 ms, but they were tuned on all athletes incl. Harris.)
+  - [x] Which jump to plot? Answer: any jump of Ansh's, plotted alongside the video, as a looped animation showing the
+        steps. Assets: `jump-clip.mp4/.webm` (273.3-276.0 s), `jump-poster.webp`, `jump-trace.json`.
+- Built: `components/imu/JumpSection.tsx`, copy in `content/imu-wearable.ts` (`jump`).
 
 ### 7 · Demonstration ☐
 - Full system working. Suggested: a recorded session's video (rig following an athlete) with the synced IMU trace

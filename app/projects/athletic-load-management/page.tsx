@@ -6,6 +6,7 @@ import { SystemDiagram } from "@/components/imu/SystemDiagram";
 import { BoardSection } from "@/components/imu/BoardSection";
 import { PowerSection } from "@/components/imu/PowerSection";
 import { RigCadSection } from "@/components/imu/RigCadSection";
+import { JumpSection } from "@/components/imu/JumpSection";
 import { NextProject } from "@/components/project/NextProject";
 
 export const metadata: Metadata = {
@@ -22,6 +23,7 @@ export default function ImuWearablePage() {
       <BoardSection />
       <RigCadSection />
       <PowerSection />
+      <JumpSection />
       <NextProject slug="steering-wheel" />
     </main>
   );
