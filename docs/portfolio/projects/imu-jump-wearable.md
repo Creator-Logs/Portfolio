@@ -191,7 +191,7 @@ below keep their original plan numbers.
   - [ ] Wearable enclosure material / clip / seal, drop or sweat testing: deferred with 4a.
 - Built: `components/imu/RigCadSection.tsx`, copy in `content/imu-wearable.ts` (`rigCad`).
 
-### 5 · Firmware + wireless link ☐
+### 5 · Firmware + wireless link ✕ (skipped by Ansh, 2026-12-11)
 - Firmware pipeline diagram: I2C bus → BMI088 driver (config verified by read-back) → on-device Mahony orientation →
   packetizer → BLE GATT.
 - Drawn **217-byte packet** (seq, t0 timestamp, n, 10 × 21-byte samples).
