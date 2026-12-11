@@ -135,7 +135,8 @@ function Plot({ tr, now, W, onSeek }: { tr: Trace; now: number; W: number; onSee
         <path d={paths.amag} fill="none" className="stroke-grey-brown" strokeWidth={1.25} />
         <path d={paths.up} fill="none" className="stroke-cream" strokeWidth={1.75} />
       </g>
-      <line x1={px} x2={px} y1={PAD.t} y2={H - PAD.b} className="stroke-cream-dim" strokeWidth={1} strokeDasharray="2 3" />
+      <line x1={px} x2={px} y1={PAD.t} y2={H - PAD.b} className="stroke-cream" strokeWidth={1.25} />
+      <circle cx={px} cy={PAD.t} r={5} className="fill-cream" />
 
       {/* Legend */}
       <g className="font-mono" fontSize={12} letterSpacing="0.04em">
@@ -155,6 +156,43 @@ function Plot({ tr, now, W, onSeek }: { tr: Trace; now: number; W: number; onSee
         </text>
       </g>
     </svg>
+  );
+}
+
+// The playhead control: a range slider spanning exactly the plot's time axis (same side padding as the SVG), so its
+// knob sits under the playhead line. Ticks mark the push, take-off and landing. Keyboard: arrows step 10 ms.
+function Timeline({ tr, now, W, onSeek }: { tr: Trace; now: number; W: number; onSeek: (t: number) => void }) {
+  const pct = (t: number) => `${(t / tr.duration) * 100}%`;
+  const ticks = [
+    { t: tr.events.cross, label: "Push" },
+    { t: tr.events.takeoff, label: "Take-off" },
+    { t: tr.events.landing, label: "Landing" },
+  ];
+  return (
+    <div style={{ paddingLeft: `${(PAD.l / W) * 100}%`, paddingRight: `${(PAD.r / W) * 100}%` }}>
+      <div className="relative h-8">
+        <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-brown" />
+        <div className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-cream" style={{ width: pct(now) }} />
+        {ticks.map((k) => (
+          <span key={k.label} title={k.label} className="absolute top-1/2 h-3 w-px -translate-y-1/2 bg-cream-dim" style={{ left: pct(k.t) }} />
+        ))}
+        <input
+          type="range"
+          min={0}
+          max={tr.duration}
+          step={0.01}
+          value={now}
+          onChange={(ev) => onSeek(Number(ev.target.value))}
+          aria-label="Playhead: time in the jump"
+          aria-valuetext={`${now.toFixed(2)} seconds`}
+          className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent [&::-moz-range-thumb]:size-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-cream [&::-webkit-slider-thumb]:size-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-cream [&::-webkit-slider-thumb]:shadow-[0_0_0_4px_var(--color-ink)]"
+        />
+      </div>
+      <p className="type-label flex justify-between tabular-nums text-grey-brown">
+        <span>Playhead</span>
+        <span className="text-cream">{`${now.toFixed(2)} s / ${tr.duration.toFixed(2)} s`}</span>
+      </p>
+    </div>
   );
 }
 
@@ -204,14 +242,26 @@ export function JumpSection() {
     const v = video.current;
     const el = box.current;
     if (!v || !el || reduced) return;
+    let inView = false;
+    const start = () => {
+      if (!inView || held.current || !v.paused) return;
+      v.playbackRate = RATE;
+      v.play().catch(() => {});
+    };
     const io = new IntersectionObserver(([en]) => {
-      if (en.isIntersecting && !held.current) {
-        v.playbackRate = RATE;
-        v.play().catch(() => {});
-      } else if (!en.isIntersecting) v.pause();
+      inView = en.isIntersecting;
+      if (inView) start();
+      else v.pause();
     }, { threshold: 0.3 });
     io.observe(el);
-    return () => io.disconnect();
+    // First load can race: a play() before the video is ready may be dropped. Try again once it can play.
+    v.addEventListener("canplay", start);
+    v.addEventListener("loadeddata", start);
+    return () => {
+      io.disconnect();
+      v.removeEventListener("canplay", start);
+      v.removeEventListener("loadeddata", start);
+    };
   }, [reduced]);
 
   const at = (k: string) =>
@@ -287,7 +337,8 @@ export function JumpSection() {
         </div>
         <div className="md:col-span-9">
           {tr && <Plot tr={tr} now={shown} W={narrow ? W_NARROW : W_WIDE} onSeek={(t) => pauseAt(t, null)} />}
-          <p className="type-label mt-2 text-grey-brown max-md:hidden">Click a step or drag across the plot to pause on any moment.</p>
+          {tr && <Timeline tr={tr} now={Math.min(shown, tr.duration)} W={narrow ? W_NARROW : W_WIDE} onSeek={(t) => pauseAt(t, null)} />}
+          <p className="type-label mt-2 text-grey-brown max-md:hidden">Drag the playhead, click a step or drag across the plot to pause on any moment.</p>
         </div>
       </div>
 
