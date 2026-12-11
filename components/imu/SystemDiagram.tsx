@@ -13,6 +13,7 @@ const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
 const up = (t: string) => t.toUpperCase();
 const W = 1230;
 const H = 590;
+const TOP = -16; // viewBox starts above 0 so the "aims the camera" label fits above its arrow (y 14)
 
 // Arrows in the viewBox, with draw delays (s) and arrowheads (tip + direction).
 const FLOWS = [
@@ -106,13 +107,13 @@ function Desktop({ drawn }: { drawn: boolean }) {
 
   return (
     <svg
-      viewBox={`0 0 ${W} ${H}`}
+      viewBox={`0 ${TOP} ${W} ${H - TOP}`}
       className="hidden w-full md:block"
       role="img"
       aria-label={`System diagram. The camera rig films the athlete and sends video to the laptop over USB. The IMU wearable sends motion data over Bluetooth Low Energy. On the laptop, a computer vision pipeline tracks the athlete and aims the camera over USB serial, and sync lines up video and IMU data to give the metrics: ${s.metrics.items.join(", ")}.`}
     >
       <defs>
-        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>
+        <mask id={mask} maskUnits="userSpaceOnUse" x="0" y={TOP} width={W} height={H - TOP}>
           <path d={AIM.d} pathLength={1} strokeDasharray="1 1" fill="none" stroke="white" strokeWidth={6} style={stroke(AIM.delay)} />
         </mask>
       </defs>
@@ -139,7 +140,7 @@ function Desktop({ drawn }: { drawn: boolean }) {
       {s.links.imu.map((row, i, all) => (
         <Label key={row} x={280} y={383 - (all.length - 1 - i) * 17}>{row}</Label>
       ))}
-      <Label x={150} y={32}>{s.links.aim}</Label>
+      <Label x={150} y={4}>{s.links.aim}</Label>
       {FLOWS.map((f) => (
         <path key={f.d} d={f.d} pathLength={1} strokeDasharray="1 1" fill="none" className="stroke-cream-dim" strokeWidth={1.5} style={stroke(f.delay)} />
       ))}
