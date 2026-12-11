@@ -146,8 +146,9 @@ Use these exactly; anything else needs Ansh's confirmation.
   usable. §3b (wearable battery) can reuse or drop this.
 - Built: `components/imu/BoardSection.tsx`, copy in `content/imu-wearable.ts` (`board`).
 
-### 3 · Power ☑ (built 2026-12-10, slide renders pending)
-- Dark section. Camera rig battery pack only: shop photo of the pack beside a power-path diagram (4S pack → BMS +
+### 3 · Power ☑ (built 2026-12-10)
+- Dark section. Camera rig battery pack only: one row of four tiles (exploded, assembled, cutaway renders on
+  studio tiles + the shop photo), then a power-path diagram (4S pack → BMS +
   5 A fuse → 2× SimpleFOC Mini → pan / tilt motors, and → buck → diode → Teensy 4.1; laptop USB → diode → Teensy),
   then three cards: Cells, Protection, Battery life.
 - **3b (wearable battery) dropped** (Ansh, 2026-12-10): §2 already covers the 400 mAh cell, XIAO charging and 8 h.
@@ -161,8 +162,9 @@ Use these exactly; anything else needs Ansh's confirmation.
         The camera isn't on this pack (own battery / laptop USB). `arm.csv` logs angles only, no current.
   - [x] Pack housing? Answer: 3D printed, slides onto the tripod.
   - [x] Pack images? Answer: shop photo (`assets-src/athletic-load-management/rig-pack-photo.jpeg`, web
-        `rig-pack-photo.webp`) + renders in the slide deck. **The deck renders are not on the page yet**: the Google
-        Drive connector session had expired. Add them (assembled / exploded / cutaway) next to the photo when available.
+        `rig-pack-photo.webp`) + the deck's "Custom battery" slide renders, pulled from the public deck's PPTX
+        export (`/export/pptx`, ppt/media image24 exploded, image20 assembled, image22 cutaway) →
+        `rig-pack-{exploded,assembled,cutaway}.webp`. The slide says "up to 12 hours"; the page uses the calculated 10 h.
 - Built: `components/imu/PowerSection.tsx`, copy in `content/imu-wearable.ts` (`power`).
 
 ### 4 · CAD ☐

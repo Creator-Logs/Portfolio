@@ -7,7 +7,8 @@ import { SpecLine } from "@/components/ui/SpecLine";
 import { power as p } from "@/content/imu-wearable";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
-// §3 Power (imu-jump-wearable.md): dark section. The rig's 4S pack: shop photo beside the power path
+// §3 Power (imu-jump-wearable.md): dark section. The rig's 4S pack: exploded / assembled / cutaway renders + shop
+// photo in one row, then the power path
 // (pack → BMS + fuse → motor drivers → motors, and → buck → Teensy, with the laptop's USB diode-isolated),
 // then three spec cards. Same diagram language as §1 / §2; links fade in once on scroll-in.
 
@@ -146,13 +147,27 @@ export function PowerSection() {
         </div>
       </div>
 
-      <div className="mt-14 grid items-center gap-10 md:mt-20 md:grid-cols-16 md:gap-x-6">
-        <figure className="max-md:mx-auto max-md:w-4/5 md:col-span-4">
-          <Image src={p.photo.src} alt="The rig's battery pack: four 18650 cells taped together with the BMS and leads on top" width={p.photo.w} height={p.photo.h} sizes="(max-width: 767px) 80vw, 25vw" className="h-auto w-full rounded-xl" />
+      {/* Pack renders on studio tiles (dark parts need a light ground) + the shop photo, one compact row. */}
+      <div className="mt-14 grid grid-cols-2 gap-4 md:mt-20 md:grid-cols-4 md:gap-6">
+        {p.views.map((v) => (
+          <figure key={v.src}>
+            <div className="flex aspect-[4/5] items-center justify-center rounded-xl bg-studio-warm p-6">
+              <Image src={v.src} alt={v.alt} width={v.w} height={v.h} sizes="(max-width: 767px) 45vw, 22vw" className="h-full w-auto object-contain" />
+            </div>
+            <figcaption className="type-label mt-3 text-grey-brown">{v.caption}</figcaption>
+          </figure>
+        ))}
+        <figure>
+          <div className="relative aspect-[4/5] overflow-hidden rounded-xl">
+            <Image src={p.photo.src} alt="The rig's battery pack: four 18650 cells taped together with the BMS and leads on top" fill sizes="(max-width: 767px) 45vw, 22vw" className="object-cover" />
+          </div>
           <figcaption className="type-label mt-3 text-grey-brown">{p.photo.caption}</figcaption>
         </figure>
-        <div ref={ref} className="md:col-span-11 md:col-start-6">
-          <p className="type-label mb-6 text-grey-brown max-md:hidden">Power path</p>
+      </div>
+
+      <div ref={ref} className="mt-16 md:mt-24">
+        <p className="rule-dotted type-label pt-4 text-grey-brown">Power path</p>
+        <div className="mt-8 md:px-[7vw]">
           <Diagram shown={seen || reduced} />
           <MobileDiagram />
         </div>

@@ -127,11 +127,17 @@ export const board = {
 export const power = {
   intro: "I built the rig's pack from four 18650 cells in series, with a BMS for balancing and protection. It sits in a 3D-printed box that slides onto the tripod.",
   spec: "4S1P · 18650 · 14.8 V · 44.4 Wh · 10 h battery life",
+  // Renders from the deck's "Custom battery" slide (transparent PNGs), then the shop photo.
+  views: [
+    { src: "/project_media/athletic-load-management/rig-pack-exploded.webp", w: 431, h: 700, caption: "Exploded", alt: "Exploded render of the pack: printed lid, BMS board, four 18650 cells and the printed box with its tripod slide" },
+    { src: "/project_media/athletic-load-management/rig-pack-assembled.webp", w: 466, h: 700, caption: "Assembled box", alt: "Render of the assembled battery box with its tripod slide and power leads" },
+    { src: "/project_media/athletic-load-management/rig-pack-cutaway.webp", w: 467, h: 700, caption: "Cutaway", alt: "Cutaway render of the battery box showing the four cells and the BMS on top" },
+  ],
   photo: {
     src: "/project_media/athletic-load-management/rig-pack-photo.webp",
     w: 900,
     h: 1080,
-    caption: "The pack: four 18650 cells in series with the BMS",
+    caption: "The real pack, before boxing",
   },
   diagram: {
     pack: { title: "4S pack", line: "14.8 V · 44.4 Wh" },
