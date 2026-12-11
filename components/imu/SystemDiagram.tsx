@@ -109,7 +109,7 @@ function Desktop({ drawn }: { drawn: boolean }) {
       viewBox={`0 0 ${W} ${H}`}
       className="hidden w-full md:block"
       role="img"
-      aria-label={`System diagram. The camera rig films the athlete and sends video to the laptop. The IMU wearable sends motion data to the laptop. On the laptop, tracking finds the athlete in the video and aims the camera, and sync lines up video and IMU data to give the metrics: ${s.metrics.items.join(", ")}.`}
+      aria-label={`System diagram. The camera rig films the athlete and sends video to the laptop over USB. The IMU wearable sends motion data over Bluetooth Low Energy. On the laptop, a computer vision pipeline tracks the athlete and aims the camera over USB serial, and sync lines up video and IMU data to give the metrics: ${s.metrics.items.join(", ")}.`}
     >
       <defs>
         <mask id={mask} maskUnits="userSpaceOnUse" x="0" y="0" width={W} height={H}>

@@ -15,7 +15,7 @@ export const system = {
     img: { src: "/project_media/athletic-load-management/system-wearable.webp", w: 422, h: 449 },
   },
   laptop: { title: "Laptop", line: "Runs the software" },
-  tracking: { title: "Tracking", line: "Finds the athlete in the video" },
+  tracking: { title: "Tracking", line: "Computer vision pipeline" },
   sync: { title: "Sync", line: "Lines up video and IMU data" },
   metrics: {
     title: "Metrics",
