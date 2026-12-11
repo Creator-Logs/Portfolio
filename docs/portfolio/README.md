@@ -60,7 +60,7 @@ between those sessions.
 | Landing | ✅ done | Hero mat, steering-wheel showcase, selected works, bench, contact. Cut by Ansh: blueprint intro, TapCarry section, experience. Visuals pass 2026-10-22: baked AO + shader detail, Cycles product renders, HD posters, portrait. |
 | 3D Printer | ✅ done | Faithful v1 port + mobile stacking, light nav, build volume 200 × 185 × 160 (v1), Core-XY SVG demo, Manufacturing rows (text; photos pending). |
 | FSAE Steering Wheel | ✅ done | Drag-to-turn hero, pinned labelled exploded view with popovers (per-part-group GLB), full-stack FEA viewer (min FoS 3.7), grips strip, pinned waterjet cut file drawing itself, results + lessons. Lug calc card and drawings removed by Ansh. Loop videos: MP4 first + tap-to-play (iOS fix). |
-| IMU Jump-Height Wearable | ◐ in progress | Plan agreed 2026-12-10: 8 sections (0-7), one per session. Done: §0 hero (light, full-screen render), §1 system diagram, §2 the board (light: case render, layout, schematic, signal + power diagram, part cards), page at `/projects/athletic-load-management` with a placeholder intro until §0 |
+| IMU Jump-Height Wearable | ◐ in progress | Plan agreed 2026-12-10: 8 sections (0-7), one per session. Done: §0 hero (light, full-screen render), §1 system diagram, §2 the board (light: case render, layout, schematic, signal + power diagram, part cards), §3 power (rig pack photo, power path, cells / protection / 10 h; deck renders pending), page at `/projects/athletic-load-management` with a placeholder intro until §0 |
 | Bike Camera Gimbal | ☐ not started | |
 | TapCarry | ☐ not started | |
 | Garage Inventory | ☐ not started | |

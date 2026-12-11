@@ -113,3 +113,51 @@ export const board = {
     },
   ],
 };
+
+// §3 Power: the rig's battery pack (Ansh, 2026-12-10). 4S1P 18650s, 3000 mAh per cell; BMS with balancing,
+// over/undervoltage and short-circuit protection; 3D-printed box that slides onto the tripod. Power path from
+// volatyc docs/HARDWARE.md (5 A blade fuse, buck → diode → Teensy VIN, diode between VIN and VUSB).
+// Battery life 10 h, calculated (Ansh asked; state it plainly on the page):
+//   pack 4 × 3.7 V × 3.0 Ah = 44.4 Wh.
+//   motors: ~110 mA measured during an open-loop spin (HARDWARE.md), taken for BOTH axes all the time at
+//   14.8 V → 2 × 0.11 × 14.8 ≈ 3.3 W (tracking is mostly small corrections, so this is the high side).
+//   electronics: Teensy 4.1 ~100 mA at 5 V + 2 encoders ~15 mA at 3.3 V ≈ 0.6 W, through an ~85% buck ≈ 0.7 W.
+//   total ≈ 4.0 W → 44.4 Wh / 4.0 W ≈ 11 h; ~95% usable to the BMS cutoff → ~10.5 h → "10 h".
+// The camera runs on its own battery / the laptop's USB, so it isn't on this pack.
+export const power = {
+  intro: "I built the rig's pack from four 18650 cells in series, with a BMS for balancing and protection. It sits in a 3D-printed box that slides onto the tripod.",
+  spec: "4S1P · 18650 · 14.8 V · 44.4 Wh · 10 h battery life",
+  photo: {
+    src: "/project_media/athletic-load-management/rig-pack-photo.webp",
+    w: 900,
+    h: 1080,
+    caption: "The pack: four 18650 cells in series with the BMS",
+  },
+  diagram: {
+    pack: { title: "4S pack", line: "14.8 V · 44.4 Wh" },
+    protect: { title: "BMS + fuse", line: "Protection · 5 A fuse" },
+    drivers: { title: "Motor drivers", line: "2× SimpleFOC Mini" },
+    motors: { title: "Gimbal motors", line: "Pan + tilt" },
+    buck: { title: "Buck", line: "Steps down the pack" },
+    teensy: { title: "Teensy 4.1", line: "Runs the FOC loop" },
+    laptop: { title: "Laptop", line: "USB commands" },
+    links: { pack: "14.8 V", motor: "Motor supply", phases: "3-phase", logic: "Diode", usb: "USB · diode" },
+  },
+  cards: [
+    {
+      title: "Cells",
+      spec: "4 × 18650 · 3000 mAh · 14.8 V nominal · 16.8 V full",
+      line: "Four cells in series give the motor drivers their supply: 44.4 Wh in one pack.",
+    },
+    {
+      title: "Protection",
+      spec: "BMS · 5 A fuse · Diode isolation",
+      line: "The BMS balances the cells and cuts out on overvoltage, undervoltage and shorts. A diode keeps the pack from back-feeding the laptop's USB.",
+    },
+    {
+      title: "Battery life",
+      spec: "10 h · 4 W while tracking",
+      line: "Both gimbal motors plus the Teensy and encoders draw 4 W, so the 44.4 Wh pack runs the rig for 10 hours.",
+    },
+  ],
+};

@@ -146,16 +146,24 @@ Use these exactly; anything else needs Ansh's confirmation.
   usable. §3b (wearable battery) can reuse or drop this.
 - Built: `components/imu/BoardSection.tsx`, copy in `content/imu-wearable.ts` (`board`).
 
-### 3 · Power ☐
-- **3a. Camera rig custom battery pack:** exploded, assembled and cutaway views (deck slide "CUSTOM BATTERY"),
-  cell configuration, capacity, protection (fuse, buck, diode), **battery life**.
-- **3b. Wearable battery (small block):** chemistry, capacity, charging, **battery life**.
+### 3 · Power ☑ (built 2026-12-10, slide renders pending)
+- Dark section. Camera rig battery pack only: shop photo of the pack beside a power-path diagram (4S pack → BMS +
+  5 A fuse → 2× SimpleFOC Mini → pan / tilt motors, and → buck → diode → Teensy 4.1; laptop USB → diode → Teensy),
+  then three cards: Cells, Protection, Battery life.
+- **3b (wearable battery) dropped** (Ansh, 2026-12-10): §2 already covers the 400 mAh cell, XIAO charging and 8 h.
 - STEP 0 questions:
-  - [ ] Rig pack: confirm 4S 18650 (14.8 V nominal), capacity in mAh / Wh, BMS or not? Answer:
-  - [ ] Rig "up to 12 hours": measured or calculated, and under what load? Answer:
-  - [ ] Wearable battery: chemistry, mAh, how it charges? Answer:
-  - [ ] Wearable battery life: measured or estimated, and how? Current draw if known? Answer:
-  - [ ] Battery-pack CAD images (exploded / assembled / cutaway) as files? Answer:
+  - [x] Rig pack: cells, capacity, BMS? Answer: 18650s, 3000 mAh per cell, 4S1P → 14.8 V nominal, 16.8 V full,
+        44.4 Wh. BMS with overvoltage, undervoltage and short-circuit protection, plus balancing.
+  - [x] Battery life? Answer: "calculate it from the codebase". Shown plainly as **10 h** (4 W while tracking).
+        Derivation (kept here and in `content/imu-wearable.ts`, not on the page): motors ~110 mA measured in an
+        open-loop spin (volatyc HARDWARE.md), taken for both axes all the time at 14.8 V ≈ 3.3 W; Teensy 4.1 ~0.5 W +
+        2 encoders ~0.1 W through an ~85% buck ≈ 0.7 W; total ≈ 4.0 W; 44.4 Wh / 4.0 W ≈ 11 h, ~95% usable → 10 h.
+        The camera isn't on this pack (own battery / laptop USB). `arm.csv` logs angles only, no current.
+  - [x] Pack housing? Answer: 3D printed, slides onto the tripod.
+  - [x] Pack images? Answer: shop photo (`assets-src/athletic-load-management/rig-pack-photo.jpeg`, web
+        `rig-pack-photo.webp`) + renders in the slide deck. **The deck renders are not on the page yet**: the Google
+        Drive connector session had expired. Add them (assembled / exploded / cutaway) next to the photo when available.
+- Built: `components/imu/PowerSection.tsx`, copy in `content/imu-wearable.ts` (`power`).
 
 ### 4 · CAD ☐
 - **4a. IMU wearable:** exploded view with labelled parts (board, battery, housing, clip), short design notes from
