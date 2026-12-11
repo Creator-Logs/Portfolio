@@ -173,9 +173,9 @@ Use these exactly; anything else needs Ansh's confirmation.
 - Built: `components/imu/PowerSection.tsx`, copy in `content/imu-wearable.ts` (`power`).
 
 ### 4 · CAD ◐ (4b camera rig built 2026-12-10; 4a wearable deferred by Ansh)
-- **4b (built):** light section. Header: title, intro, spec table (material, motors, pan, tilt, camera, tripod).
-  Ansh's "render 1" (exploded + assembled in one white-backed frame, multiplied onto the ground) with 7 numbered
-  callouts and the matching part list beside it.
+- **4b (built):** light section. Header: title + one intro line (no spec table: Ansh disliked the dead space it
+  left under the title; the specs moved onto their parts in the list). Ansh's "render 1" (exploded + assembled in
+  one white-backed frame, multiplied onto the ground) with 7 numbered callouts and the part list beside it.
 - **4a (not built):** Ansh, 2026-12-10: "Just do 4B right now. Don't do any wearable CAD right now." Plan when it comes
   back: Cycles exploded render from the wearable CAD (`assets-src/trinkets/raw/imu.glb`, parts separate) with the
   same callouts. Note: that CAD still has an ST VL53L1X part on the PCB that isn't on the schematic: ask before showing.
@@ -186,8 +186,7 @@ Use these exactly; anything else needs Ansh's confirmation.
         motor drivers" (not confirmed whether it's a custom board or a carrier).
   - [x] Rig material? Answer: CF-PC. Camera: two-prong mount. Tripod: 1/4-20 thread.
   - [ ] Wearable enclosure material / clip / seal, drop or sweat testing: deferred with 4a.
-- Built: `components/imu/RigCadSection.tsx`, copy in `content/imu-wearable.ts` (`rigCad`); spec table is now the
-  shared `components/ui/SpecTable.tsx` (also used in §3).
+- Built: `components/imu/RigCadSection.tsx`, copy in `content/imu-wearable.ts` (`rigCad`).
 
 ### 5 · Firmware + wireless link ☐
 - Firmware pipeline diagram: I2C bus → BMI088 driver (config verified by read-back) → on-device Mahony orientation →

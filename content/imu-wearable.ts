@@ -168,15 +168,7 @@ export const power = {
 // corrected; the PCB is labelled by what §3 establishes (Teensy 4.1 + SimpleFOC Minis). Pan / tilt facts from
 // volatyc docs/HARDWARE.md. Image: Ansh's "render 1" (exploded + assembled in one frame, transparent).
 export const rigCad = {
-  intro: "I designed the rig in Fusion 360 and printed every structural part in carbon-fibre polycarbonate. The pan motor's wires run through its hollow shaft, so there's no slip ring.",
-  specs: [
-    { label: "Material", value: "CF-PC (carbon-fibre polycarbonate)" },
-    { label: "Motors", value: "2× CubeMars GL35, 14-bit encoders" },
-    { label: "Pan", value: "±175°, cables through the 6\u00a0mm hollow shaft" },
-    { label: "Tilt", value: "Continuous rotation" },
-    { label: "Camera", value: "DJI Osmo Action 5 on a two-prong mount" },
-    { label: "Tripod", value: "1/4-20 thread" },
-  ],
+  intro: "I designed the rig in Fusion 360 and printed every structural part in carbon-fibre polycarbonate.",
   render: {
     src: "/project_media/athletic-load-management/rig-exploded.webp",
     w: 1337,
@@ -184,14 +176,16 @@ export const rigCad = {
     alt: "Exploded render of the camera rig beside the assembled rig with the camera mounted",
     caption: "Exploded and assembled · Fusion 360",
   },
-  // Callouts: position on the render in % (x, y), numbered in the part list.
+  // Callouts: position on the render in % (x, y), numbered in the part list. The specs live on their parts
+  // (Ansh, 2026-12-10: no separate spec table here, it left dead space and repeated the list).
   parts: [
-    { name: "Camera mount", detail: "Two-prong", x: 15, y: 28 },
-    { name: "Tilt motor", detail: "GL35", x: 33.5, y: 11 },
+    { name: "Camera mount", detail: "Two-prong · DJI Osmo Action 5", x: 15, y: 28 },
+    { name: "Tilt motor", detail: "GL35 · 14-bit encoder · continuous rotation", x: 33.5, y: 11 },
     { name: "Tilt arm", detail: "CF-PC", x: 50, y: 21 },
-    { name: "Pan motor", detail: "GL35 · hollow shaft", x: 31, y: 46 },
+    { name: "Pan motor", detail: "GL35 · 14-bit encoder · ±175°, wires through the 6\u00a0mm hollow shaft, no slip ring", x: 31, y: 46 },
     { name: "Pan housing", detail: "CF-PC", x: 30, y: 67 },
     { name: "Electronics", detail: "Teensy 4.1 + motor drivers", x: 38, y: 78 },
-    { name: "Base", detail: "1/4-20 thread", x: 43, y: 92.5 },
+    { name: "Base", detail: "1/4-20 tripod thread", x: 43, y: 92.5 },
   ],
 };
+

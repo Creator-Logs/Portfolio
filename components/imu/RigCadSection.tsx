@@ -1,10 +1,9 @@
 import Image from "next/image";
 import { ChapterHeader } from "@/components/ui/ChapterHeader";
-import { SpecTable } from "@/components/ui/SpecTable";
 import { rigCad as c } from "@/content/imu-wearable";
 
-// §4 CAD (imu-jump-wearable.md), camera rig only: light section. Header with the spec table, then Ansh's
-// exploded + assembled render (white-backed, multiplied onto the ground) with numbered callouts and the matching part list beside it.
+// §4 CAD (imu-jump-wearable.md), camera rig only: light section. Short header (title + intro), then Ansh's
+// exploded + assembled render (white-backed, multiplied onto the ground) with numbered callouts and the part list beside it; each part carries its own specs.
 const num = (i: number) => String(i + 1);
 
 export function RigCadSection() {
@@ -14,7 +13,6 @@ export function RigCadSection() {
         <ChapterHeader number="04" eyebrow="CAD · Camera rig" lines={["Pan-tilt rig.", "Printed in CF-PC."]} accentLast className="md:col-span-8" />
         <div className="md:col-span-6 md:col-start-10 md:self-end">
           <p className="type-body1 max-w-[40ch] text-cream-dim">{c.intro}</p>
-          <SpecTable rows={c.specs} className="mt-8" />
         </div>
       </div>
 
@@ -42,7 +40,7 @@ export function RigCadSection() {
               <span className="type-label text-grey-brown">{num(i).padStart(2, "0")}</span>
               <span>
                 <span className="type-body1 block text-cream">{p.name}</span>
-                <span className="type-label text-grey-brown">{p.detail}</span>
+                <span className="type-label block text-grey-brown">{p.detail}</span>
               </span>
             </li>
           ))}
