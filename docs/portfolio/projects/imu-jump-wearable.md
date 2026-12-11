@@ -151,7 +151,7 @@ Use these exactly; anything else needs Ansh's confirmation.
   studio tiles + the shop photo), then a power-path diagram (4S pack → BMS +
   5 A fuse → 2× SimpleFOC Mini → pan / tilt motors, and → buck converter → diode → Teensy 4.1; laptop removed
   from the diagram by Ansh, 2026-12-10),
-  then three cards: Cells, Protection, Battery life.
+  then the key facts as five bullets (cards removed by Ansh, 2026-12-10), then the power path.
 - Power-path blocks carry images (Ansh, 2026-12-10): pack = deck's assembled render, BMS + fuse = deck's cutaway,
   SimpleFOC Mini / GL35 / Pololu D24V22Fx buck / Teensy 4.1 = Cycles renders of their STEP files from Ansh's Downloads
   (copied to `assets-src/athletic-load-management/*.step`; `render_part.py` with `PART_STYLE` board-dark /

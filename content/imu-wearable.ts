@@ -152,21 +152,12 @@ export const power = {
     teensy: { title: "Teensy 4.1", line: "Controls the gimbal arm", img: rigImg("part-teensy", 560, 279) },
     links: { pack: "14.8 V", motor: "Motor supply", phases: "3-phase", logic: "Diode" },
   },
-  cards: [
-    {
-      title: "Cells",
-      spec: "4 × 18650 · 3000 mAh · 14.8 V nominal · 16.8 V full",
-      line: "Four cells in series give the motor drivers their supply: 44.4 Wh in one pack.",
-    },
-    {
-      title: "Protection",
-      spec: "BMS · 5 A fuse · Diode isolation",
-      line: "The BMS balances the cells and cuts out on overvoltage, undervoltage and shorts. A diode keeps the pack from back-feeding the laptop's USB.",
-    },
-    {
-      title: "Battery life",
-      spec: "10 h · 4 W while tracking",
-      line: "Both gimbal motors plus the Teensy and encoders draw 4 W, so the 44.4 Wh pack runs the rig for 10 hours.",
-    },
+  // Key facts as plain bullets above the power path (Ansh, 2026-12-10: no cards).
+  facts: [
+    "4 × 18650 cells in series (4S1P), 3000 mAh each",
+    "14.8 V nominal, 16.8 V full, 44.4 Wh",
+    "BMS with cell balancing, overvoltage, undervoltage and short-circuit protection",
+    "5 A blade fuse on the supply lead",
+    "10 h battery life (4 W while tracking)",
   ],
 };

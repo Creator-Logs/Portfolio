@@ -10,7 +10,7 @@ import { useReducedMotion } from "@/hooks/useReducedMotion";
 // §3 Power (imu-jump-wearable.md): dark section. The rig's 4S pack: exploded / assembled / cutaway renders + shop
 // photo in one row, then the power path
 // (pack → BMS + fuse → motor drivers → motors, and → buck converter → Teensy),
-// then three spec cards. Same diagram language as §1 / §2; links fade in once on scroll-in.
+// then the key facts as bullets, then the power path. Same diagram language as §1 / §2; links fade in once on scroll-in.
 
 const up = (t: string) => t.toUpperCase();
 const EASE = "cubic-bezier(0.16, 1, 0.3, 1)";
@@ -177,6 +177,15 @@ export function PowerSection() {
         </figure>
       </div>
 
+      <ul className="mt-14 max-w-[760px] md:mt-20">
+        {p.facts.map((f) => (
+          <li key={f} className="type-body1 flex gap-4 py-2 text-cream-dim">
+            <span aria-hidden className="mt-[0.55em] size-1.5 shrink-0 rounded-full bg-cream" />
+            {f}
+          </li>
+        ))}
+      </ul>
+
       <div ref={ref} className="mt-16 md:mt-24">
         <p className="rule-dotted type-label pt-4 text-grey-brown">Power path</p>
         <div className="mt-8 md:px-[7vw]">
@@ -185,15 +194,6 @@ export function PowerSection() {
         </div>
       </div>
 
-      <div className="mt-16 grid gap-4 md:mt-24 md:grid-cols-3 md:gap-6">
-        {p.cards.map((c) => (
-          <div key={c.title} className="rounded-xl border border-brown bg-ink-2 p-6">
-            <p className="type-h4">{c.title}</p>
-            <SpecLine className="mt-2">{c.spec}</SpecLine>
-            <p className="type-body2 mt-4 text-cream-dim">{c.line}</p>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
